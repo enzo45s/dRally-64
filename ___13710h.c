@@ -3,7 +3,7 @@
 
 #pragma pack(1)
 
-typedef struct menubox_s {
+typedef struct DR_LE menubox_s {
 	__DWORD__ 	row_n;			// +00
 	__DWORD__ 	x;				// +04
 	__DWORD__ 	y;				// +08

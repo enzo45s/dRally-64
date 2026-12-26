@@ -240,9 +240,8 @@ void race___42824h(void){
 	
 	old_bpa_read(TRX_BPA, ___1a54d0h, strcat(strcpy(fname, ___19bd64h), "-SHA.BPK"));
 	bpk_decode4(4, 0, ___243c5ch, ___1a54d0h);
-	D(___243c5ch) = SDL_SwapLE32(D(___243c5ch));
+	/* D() legge gia' in little-endian: nessuno scambio. */
 	bpk_decode4(4, 4, ___2438c4h, ___1a54d0h);
-	D(___2438c4h) = SDL_SwapLE32(D(___2438c4h));
 	bpk_decode4(4*D(___243c5ch), 8, X___1de920h, ___1a54d0h);
 	bpk_decode4(4*D(___243c5ch), 4*D(___243c5ch)+8, Y___1ded20h, ___1a54d0h);
 	bpk_decode4(4*D(___243c5ch), 8*D(___243c5ch)+8, ___1df120h, ___1a54d0h);

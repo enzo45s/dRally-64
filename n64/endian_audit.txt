@@ -1,0 +1,27 @@
+
+## C. cast a puntatore nativo multi-byte: 25
+___31868h.c:161  ___148cch_cdecl(0x21+0x80, 0x83+0xbe, 0, (int *)(esp+0x40));
+___31868h.c:264  ___148cch_cdecl(0x21+0x80, 0x83+0xbe, 0, (int *)(esp+0x40));
+___3ab5ch.c:304  eax = ___148cch_cdecl(ebp+0x82, D(esp+0x44)+0xd3, 1, (int *)___185a14h_UseWeapons);
+cinem.c:126  ___1a1f24h = (__DWORD__ *)___3f71ch__allocateMemory(0x1001*sizeof(__DWORD__));
+menu___194a8h.c:114  eax = ___148cch_cdecl(0xb4, 0x102, 1, (int *)esp)&0xff;
+menu___1e888h.c:304  eax = ___148cch_cdecl(0xb4, 0x102, 1, (int *)esp);
+mod_s3m.c:10  return (__WORD__ *)((__POINTER__)s3m+sizeof(s3m_t)+s3m->orderCount*sizeof(__BYTE__));
+mod_s3m.c:15  return (__WORD__ *)((__POINTER__)s3m+sizeof(s3m_t)+s3m->orderCount*sizeof(__BYTE__)+s3m->i
+race___42824h.c:252  ((int*)X___1de920h)[i] = SDL_SwapLE32(((int*)X___1de920h)[i]);
+race___42824h.c:253  ((int*)Y___1ded20h)[i] = SDL_SwapLE32(((int*)Y___1ded20h)[i]);
+race___42824h.c:254  ((int*)___1df120h)[i] = SDL_SwapLE32(((int*)___1df120h)[i]);
+race___42824h.c:255  ((int*)___1e8448h)[i] = SDL_SwapLE32(((int*)___1e8448h)[i]);
+race___42824h.c:256  ((int*)___1e8048h)[i] = SDL_SwapLE32(((int*)___1e8048h)[i]);
+race___42824h.c:257  ((int*)___1e7c48h)[i] = SDL_SwapLE32(((int*)___1e7c48h)[i]);
+race___4539ch.c:14  ___243310h = (int *)___3f71ch__allocateMemory(3601*sizeof(int));
+race___4539ch.c:15  ___243314h = (int *)___3f71ch__allocateMemory(3601*sizeof(int));
+sound.c:164  ___68d34h_R_BFR = (int *)dRMemory_alloc(SOUND_SAMPLES*sizeof(int));
+sound.c:167  ___68d38h_L_BFR = (int *)dRMemory_alloc(SOUND_SAMPLES*sizeof(int));
+sound.c:248  SampleLib.samples_frequency	= (int *)SampleLib.header_alloc;
+sound.c:249  SampleLib.samples_volume	= (int *)(SampleLib.header_alloc+sizeof(int)*(instruments+1));
+sound2.c:73  old += ((__WORD__ *)smpl_d)[n];
+sound2.c:74  ((__WORD__ *)smpl_d)[n] = old;
+sound3.c:100  Music.c2spd = (__DWORD__ *)___5f26ch_cdecl(sizeof(__DWORD__)*(s3m->instrumentCount+1));
+sound4.c:72  while(++m < isd_length) ((__BYTE__ *)isd_p)[m] = (((__WORD__ *)isd_p)[m]>>8)^0x80;
+sound_api.c:361  __WORD__* data = (__WORD__*)XM_getInstrumentSamplesData(inst);

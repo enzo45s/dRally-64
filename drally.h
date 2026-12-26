@@ -10,19 +10,17 @@
 #include <SDL2/SDL.h>
 
 #include "types.h"
+#include "endian_le.h"
 
 
 typedef void (*void_cb)(void);
 
 #define S(s, type, offset)     (*(type *)((__POINTER__)(s)+(offset)))
 
-#define Q(q)    (*(__QWORD__ *)(q))
-#define D(d)	(*(__DWORD__ *)(d))
-#define W(w)	(*(__WORD__ *)(w))
 #define B(b)	(*(__BYTE__ *)(b))
 #define P(p)    (*(__POINTER__ *)(p))
 
-#if (SDL_BYTEORDER == SDL_BIG_ENDIAN)
+#if (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
 #define X(r)	((__WORD__ *)&r)[1]
 #define H(r)	((__BYTE__ *)&r)[2]
 #define L(r)	((__BYTE__ *)&r)[3]
@@ -98,6 +96,7 @@ double fpu_pop(void);
 double create_double(int LSB, int, int, int, int, int, int, int MSB);
 
 #include "types.h"
+#include "endian_le.h"
 
 
 void incCounter(int n);

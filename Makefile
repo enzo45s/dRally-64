@@ -1,11 +1,11 @@
 CC := gcc
 MSBUILD := MSBuild.exe
 
-DEFINES := -DDR_MULTIPLAYER -DIPXNET -DDR_LETTERBOX #-DDR_CDCHECK
-INCLUDES := -I/usr/include/SDL2
+DEFINES := -DDR_LETTERBOX #-DDR_CDCHECK
+INCLUDES := -I$(shell sdl2-config --prefix)/include
 FLAGS ?= -O3
 FLAGS += -Werror -Wno-unused-result
-LDFLAGS := -lm -lSDL2 -lSDL2_net
+LDFLAGS := -lm $(shell sdl2-config --libs)
 
 OBJS := data.o bss.o
 
