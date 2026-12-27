@@ -10,7 +10,7 @@
     extern IPX_Header * ___24cd00h[];
     extern NetPage * ___24e4c0h;
     extern __POINTER__ ___24e58ah;
-    extern __BYTE__ ___199fc0h[];
+    extern __DWORD__ ___199fc0h;
     extern IPX_EventControlBlock * ___24e54eh;
     extern __DWORD__ MP_ERROR;
 
@@ -48,7 +48,7 @@ void ___618c4h(void){
 
 			___24e58ah[n++] = npg_peekb(___24e4c0h, 0);
             
-            if(n >= (int)D(___199fc0h)) ___618c4h_helper(n);
+            if(n >= (int)___199fc0h) ___618c4h_helper(n);
         }
 
 		npg_skipb(___24e4c0h, 1);

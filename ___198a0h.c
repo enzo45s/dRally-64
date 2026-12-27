@@ -16,7 +16,7 @@
 	extern __BYTE__ ___185a14h_UseWeapons[];
 	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
 	extern __POINTER__ ___19de70h[20];
-	extern __BYTE__ ___199f9ch[];
+	extern __DWORD__ ___199f9ch;
 	extern __DWORD__ CONNECTION_TYPE;
 	extern __BYTE__ ___196adch[];
 	extern __DWORD__ ___19bd60h;
@@ -372,7 +372,7 @@ __DWORD__ ___198a0h(void){
 		dRMemory_free(vp1);
 		___61278h();
 		___623d4h();
-		D(___199f9ch) = D(esp+0xd8)+1;
+		___199f9ch = D(esp+0xd8)+1;
 		if(___61cd0h() == 0) ___1123ch();
 		D(___196adch) = D(esp+0x108);
 		___19bd60h = 1;

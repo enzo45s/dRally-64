@@ -15,7 +15,7 @@ typedef struct spectator_s {
 
 #define SPECTATORS ___1df720h
 	extern spectator_t ___1df720h[];
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___196dach[];
 	extern __BYTE__ ___1e6ed0h[];
 	extern int TRX_VIEWPORT_TL_X;
@@ -39,8 +39,8 @@ void race___52d7ch(void){
 
 
 	s_35e = (struct_35e_t *) ___1e6ed0h;
-	xloc = (int)s_35e[D(MY_CAR_IDX)].XLocation;
-	yloc = (int)s_35e[D(MY_CAR_IDX)].YLocation;
+	xloc = (int)s_35e[MY_CAR_IDX].XLocation;
+	yloc = (int)s_35e[MY_CAR_IDX].YLocation;
 	frames = __GET_FRAME_COUNTER();
 
 	n = -1;

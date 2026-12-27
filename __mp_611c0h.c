@@ -4,7 +4,7 @@
     extern __DWORD__ ___24e418h[10];
     extern __BYTE__ ___199fb6h[];
     extern __DWORD__ ___24e3f0h[10];
-    extern __BYTE__ ___199fb8h[];
+    extern __DWORD__ ___199fb8h;
     extern __BYTE__ ___24cf28h[];
     extern __POINTER__ ___24e4ach;
     extern __POINTER__ ___24e46ch;
@@ -89,7 +89,7 @@ __DWORD__ ___611c0h(__DWORD__ A1, __POINTER__ * A2){
 	n = -1;
 	while(++n < B(___199fb6h)){
 
-		if(___24e3f0h[n] != D(___199fb8h)){
+		if(___24e3f0h[n] != ___199fb8h){
 
 			m = -1;
 			while(++m < A1) B(A2[n]+m) = B(___24cf28h+m+(n<<0xa));

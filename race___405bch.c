@@ -2,7 +2,7 @@
 #include "drmath.h"
 #include "drally_structs_free.h"
 
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___2435c4h[];
 	extern __BYTE__ ___243334h[];
 	extern __BYTE__ ___243338h[];
@@ -44,13 +44,13 @@ void race___405bch(void){
 		D(4*n+___2435c4h) = ___405bch_round(-26.0*dcos-dsin)+30;
 	}
 
-	D(___243854h) = D(MY_CAR_IDX);
+	D(___243854h) = MY_CAR_IDX;
 	n = -1;
-	if(D(MY_CAR_IDX) == ++n) n++;
+	if(MY_CAR_IDX == ++n) n++;
 	D(___243854h+4) = n;
-	if(D(MY_CAR_IDX) == ++n) n++;
+	if(MY_CAR_IDX == ++n) n++;
 	D(___243854h+8) = n;
-	if(D(MY_CAR_IDX) == ++n) n++;
+	if(MY_CAR_IDX == ++n) n++;
 	D(___243854h+0xc) = n;
 
 	D(___1c9ee0h) = s_35e[D(___243854h)].Position;

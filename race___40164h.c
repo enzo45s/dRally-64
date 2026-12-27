@@ -16,7 +16,7 @@
 	extern __DWORD__ ___19bd60h;
 #endif // DR_MULTIPLAYER
 	extern __DWORD__ CONNECTION_TYPE;
-	extern __BYTE__ ___199f9ch[];
+	extern __DWORD__ ___199f9ch;
 	extern __BYTE__ SUPERGLOBAL___243cd0h[];
 	extern __BYTE__ kmap[];
 	extern kb_control_t ___1a1140h;
@@ -65,7 +65,7 @@ void race___40164h(void){
 	struct_35e_t *	s_35e;
 
 #if defined(DR_MULTIPLAYER)
-	if((___19bd60h != 0)&&(CONNECTION_TYPE == 2)) ___63b20h(1, D(___199f9ch));
+	if((___19bd60h != 0)&&(CONNECTION_TYPE == 2)) ___63b20h(1, ___199f9ch);
 #endif // DR_MULTIPLAYER
 
 	aFlags = CTRL_NULL;

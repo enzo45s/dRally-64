@@ -23,7 +23,7 @@ typedef struct s20_s {
 	extern __BYTE__ ___1a2010h[];
 	extern __POINTER__ ___1a1138h__VESA101_BACKGROUND;
 	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
-	extern __BYTE__ ___199f9ch[];
+	extern __DWORD__ ___199f9ch;
 	extern __DWORD__ ___19bd60h;
 	extern __BYTE__ ___1a1098h[];
 	extern __DWORD__ CONNECTION_TYPE;
@@ -348,7 +348,7 @@ void ___1b140h(void){
         ___61278h();
         ___623d4h();
 
-        D(___199f9ch) = B(esp+0x20)+1;
+        ___199f9ch = B(esp+0x20)+1;
 
         if(___61cd0h() == 0) ___1123ch();
         ___19bd60h = 1;

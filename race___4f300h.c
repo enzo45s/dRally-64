@@ -2,7 +2,7 @@
 #include "drmath.h"
 #include "drally_structs_free.h"
 
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern int X___243c8ch;
 	extern __BYTE__ ___1e6ed0h[];
 	extern int CURRENT_VIEWPORT_CENTER_X;
@@ -16,7 +16,7 @@
 	extern __BYTE__ ___1de580h[];
 	extern __BYTE__ TRX_LIT_TAB[0x100];
 	extern __BYTE__ ___243c60h[];
-	extern __BYTE__ NUM_OF_CARS[];
+	extern int NUM_OF_CARS;
 	extern int TRX_VIEWPORT_TL_Y;
 	extern int TRX_VIEWPORT_TL_X;
 	extern __POINTER__ BACKBUFFER;
@@ -151,32 +151,32 @@ void race___4f300h(void){
 	s_35e = (struct_35e_t *)___1e6ed0h;
 
 	d00 = (double)CURRENT_VIEWPORT_CENTER_X;
-	d01 = (double)X___243c8ch+(double)s_35e[D(MY_CAR_IDX)].XLocation;
+	d01 = (double)X___243c8ch+(double)s_35e[MY_CAR_IDX].XLocation;
 	d02 = (double)(int)(TRX_WIDTH-CURRENT_VIEWPORT_CENTER_X);
 
-	if(d00 > d01) s_35e[D(MY_CAR_IDX)].__4 = (int)(double)s_35e[D(MY_CAR_IDX)].XLocation;
-	if(d02 < d01) s_35e[D(MY_CAR_IDX)].__4 = (int)((double)s_35e[D(MY_CAR_IDX)].XLocation-(double)(int)(TRX_WIDTH-CURRENT_VIEWPORT_W));
+	if(d00 > d01) s_35e[MY_CAR_IDX].__4 = (int)(double)s_35e[MY_CAR_IDX].XLocation;
+	if(d02 < d01) s_35e[MY_CAR_IDX].__4 = (int)((double)s_35e[MY_CAR_IDX].XLocation-(double)(int)(TRX_WIDTH-CURRENT_VIEWPORT_W));
 
-	if(lqandlq_d(d00, d01, d02)) s_35e[D(MY_CAR_IDX)].__4 = CURRENT_VIEWPORT_CENTER_X-X___243c8ch;
+	if(lqandlq_d(d00, d01, d02)) s_35e[MY_CAR_IDX].__4 = CURRENT_VIEWPORT_CENTER_X-X___243c8ch;
 
-	s_35e[D(MY_CAR_IDX)].__4 += CURRENT_VIEWPORT_X;
+	s_35e[MY_CAR_IDX].__4 += CURRENT_VIEWPORT_X;
 
 	d00 = (double)CURRENT_VIEWPORT_CENTER_Y;
-	d01 = (double)Y___243c90h+(double)s_35e[D(MY_CAR_IDX)].YLocation;
+	d01 = (double)Y___243c90h+(double)s_35e[MY_CAR_IDX].YLocation;
 	d02 = (double)(int)(TRX_HEIGHT-CURRENT_VIEWPORT_CENTER_Y);
 
-	if(d00 > d01) s_35e[D(MY_CAR_IDX)].__8 = (int)(double)s_35e[D(MY_CAR_IDX)].YLocation;
-	if(d02 < d01) s_35e[D(MY_CAR_IDX)].__8 = (int)((double)s_35e[D(MY_CAR_IDX)].YLocation-(double)(int)(TRX_HEIGHT-CURRENT_VIEWPORT_H));
+	if(d00 > d01) s_35e[MY_CAR_IDX].__8 = (int)(double)s_35e[MY_CAR_IDX].YLocation;
+	if(d02 < d01) s_35e[MY_CAR_IDX].__8 = (int)((double)s_35e[MY_CAR_IDX].YLocation-(double)(int)(TRX_HEIGHT-CURRENT_VIEWPORT_H));
 
-	if(lqandlq_d(d00, d01, d02)) s_35e[D(MY_CAR_IDX)].__8 = CURRENT_VIEWPORT_CENTER_Y-Y___243c90h;
+	if(lqandlq_d(d00, d01, d02)) s_35e[MY_CAR_IDX].__8 = CURRENT_VIEWPORT_CENTER_Y-Y___243c90h;
 
 
-	if(((int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x18) > 0)&&(s_35e[D(MY_CAR_IDX)].Finished == 0)) helper00(D(MY_CAR_IDX));
+	if(((int)D(___1de580h+0x94*MY_CAR_IDX+0x18) > 0)&&(s_35e[MY_CAR_IDX].Finished == 0)) helper00(MY_CAR_IDX);
 
 	n = -1;
-	while(++n < (int)D(NUM_OF_CARS)){
+	while(++n < (int)NUM_OF_CARS){
 
-		if(n != D(MY_CAR_IDX)){
+		if(n != MY_CAR_IDX){
 
 			s_35e[n].__4 = (int)((double)s_35e[n].XLocation-(double)TRX_VIEWPORT_TL_X+(double)CURRENT_VIEWPORT_X);
 			s_35e[n].__8 = (int)((double)(int)(double)s_35e[n].YLocation-(double)TRX_VIEWPORT_TL_Y);
@@ -191,14 +191,14 @@ void race___4f300h(void){
 		}
 	}
 
-	helper01(s_35e[D(MY_CAR_IDX)].__4+76, s_35e[D(MY_CAR_IDX)].__8-20, ___243d74h+s_35e[D(MY_CAR_IDX)].ImgOffset, 0x28);
+	helper01(s_35e[MY_CAR_IDX].__4+76, s_35e[MY_CAR_IDX].__8-20, ___243d74h+s_35e[MY_CAR_IDX].ImgOffset, 0x28);
 
-	if((int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x18) <= 0) helper02(D(MY_CAR_IDX));
+	if((int)D(___1de580h+0x94*MY_CAR_IDX+0x18) <= 0) helper02(MY_CAR_IDX);
 
 	n = -1;
-	while(++n < (int)D(NUM_OF_CARS)){
+	while(++n < (int)NUM_OF_CARS){
 
-		if(n != D(MY_CAR_IDX)){
+		if(n != MY_CAR_IDX){
 				
 			if(ltandlt((int)(CURRENT_VIEWPORT_X-0x14), (int)s_35e[n].__4, 0x154)){
 
@@ -218,5 +218,5 @@ void race___4f300h(void){
 		}
 	}
 
-	D(___243c60h) = D(NUM_OF_CARS);
+	D(___243c60h) = NUM_OF_CARS;
 }

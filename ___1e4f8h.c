@@ -16,7 +16,7 @@ typedef struct DR_LE menubox_s {
 	extern menubox_t ___185a5ch[9];
 	extern __BYTE__ ___196a84h[];
 	extern __BYTE__ ___196a78h[];
-	extern __BYTE__ ___199f9ch[];
+	extern __DWORD__ ___199f9ch;
 	extern __DWORD__ ___19bd60h;
 	extern __BYTE__ ___185b58h[9][9];
 
@@ -59,8 +59,8 @@ void ___1e4f8h(void){
 
 #if defined(DR_MULTIPLAYER)
 		___623d4h();
-		edx = D(___199f9ch);
-		D(___199f9ch) = 0;
+		edx = ___199f9ch;
+		___199f9ch = 0;
 
 		if(___61cd0h() == 0) ___1123ch();
 

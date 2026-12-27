@@ -2,8 +2,8 @@
 #include "drally_structs_fixed.h"
 #include "assets.h"
 
-	extern __BYTE__ ___1a1edch[];
-	extern __BYTE__ ___1a1ecch[];
+	extern __DWORD__ ___1a1edch;
+	extern __DWORD__ ___1a1ecch;
 	extern __BYTE__ ___1a1ee8h[];
 	extern __BYTE__ ___1a1ef8h[];
 	extern __BYTE__ ___1a1ee0h[];
@@ -56,8 +56,8 @@ void ___24548h(void){
 
 
 	s_6c = (racer_t *)___1a01e0h;
-	D(___1a1edch) = 0x64;
-	D(___1a1ecch) = 0;
+	___1a1edch = 0x64;
+	___1a1ecch = 0;
 	D(___1a1ee8h) = 0;
 	D(___1a1ee0h) = 0;
 	D(___1a1eech) = 0;

@@ -7,7 +7,7 @@
 	extern __BYTE__ ___243c60h[];
 	extern __BYTE__ ___1e6ed0h[];
 	extern __POINTER__ ___243d74h;
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern int TRX_WIDTH;
 	extern __POINTER__ TRX_IMA;
 	extern __BYTE__ ___1de580h[];
@@ -45,10 +45,10 @@ void race___526ach(void){
 
 				if((int)D(___1f2488h+0x120*n+8) > 0){
 						
-					if(D(___243c60h) != D(MY_CAR_IDX)){
+					if(D(___243c60h) != MY_CAR_IDX){
 
-						rat_a = (int)((double)s_35e[D(___243c60h)].XLocation-(double)s_35e[D(MY_CAR_IDX)].XLocation);
-						rat_b = (int)((double)s_35e[D(___243c60h)].YLocation-(double)s_35e[D(MY_CAR_IDX)].YLocation);
+						rat_a = (int)((double)s_35e[D(___243c60h)].XLocation-(double)s_35e[MY_CAR_IDX].XLocation);
+						rat_b = (int)((double)s_35e[D(___243c60h)].YLocation-(double)s_35e[MY_CAR_IDX].YLocation);
 						eax = 0x9000-0x4b*dRMath_magnitude2_i(rat_a, rat_b);
 
 						if((int)eax > 0x1000) dRally_Sound_pushEffect(0xa, SFX_MINE, 0, eax, 0x21000, 0x8000);
@@ -84,7 +84,7 @@ void race___526ach(void){
 						break;
 					case 3:
 						s_35e[D(___243c60h)].Drug = 0x230;
-						if(D(___243c60h) == D(MY_CAR_IDX)) dRally_Sound_pushEffect(2, SFX_SIENI, 0, 0x10000, 0x50000, 0x8000);
+						if(D(___243c60h) == MY_CAR_IDX) dRally_Sound_pushEffect(2, SFX_SIENI, 0, 0x10000, 0x50000, 0x8000);
 						break;
 					case 4:
 						D(___1f2488h+0x120*n+0x1c) = (rand_watcom106()%4)+2;
@@ -92,7 +92,7 @@ void race___526ach(void){
 						if((int)D(___1de580h+0x94*D(___243c60h)+0x18) > 0x19000) D(___1de580h+0x94*D(___243c60h)+0x18) = 0x19000;
 						break;
 					case 5:
-						if(D(MY_CAR_IDX) == D(___243c60h)) s_54[0].__4c = 1;
+						if(MY_CAR_IDX == D(___243c60h)) s_54[0].__4c = 1;
 						break;
 					case 6:
 						D(___1de580h+0x94*D(___243c60h)+0x50) += 0xa;

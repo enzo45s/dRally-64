@@ -60,8 +60,8 @@ typedef struct x2c_s {
 	extern __BYTE__ ___243c5ch[];
 	extern int X___1de920h[0x100];
 	extern int Y___1ded20h[0x100];
-	extern __BYTE__ NUM_OF_OBJECTS[];
-	extern __BYTE__ NUM_OF_TEXTURES[];
+	extern int NUM_OF_OBJECTS;
+	extern int NUM_OF_TEXTURES;
 	extern __POINTER__ ___243d5ch;
 
 static void helper00(__POINTER__ ptr, __DWORD__ dim){
@@ -216,7 +216,7 @@ void race___4af3ch(void){
 	}
 
 	m = -1;
-	while(++m < (int)D(NUM_OF_OBJECTS)){
+	while(++m < (int)NUM_OF_OBJECTS){
 
 		n = -1;
 		while(++n < ___1f3b08h[m].PointsN){
@@ -239,7 +239,7 @@ void race___4af3ch(void){
 	} // w
 
 	i = -1;
-	while(++i < (int)D(NUM_OF_TEXTURES)){
+	while(++i < (int)NUM_OF_TEXTURES){
 
 		q = &___240b48h[i];
 

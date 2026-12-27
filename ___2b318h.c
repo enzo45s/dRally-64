@@ -21,7 +21,7 @@ typedef struct x655_s {
 	extern rgb24_t * ___1a0fb8h;
 	extern __DWORD__ ___196ad8h;
 	extern rgb24_t * ___1a10c8h;
-	extern __BYTE__ ___1a1edch[];
+	extern __DWORD__ ___1a1edch;
 
 void ___12940h(void);
 void ___11564h_cdecl(__DWORD__, __DWORD__, __DWORD__);
@@ -60,8 +60,8 @@ void ___2b318h(void){
 	n = -1;
 	while(++n < 0x10){
 
-		___19eb50h[0x10+n].r = ((___19df50h[0x10+n].r*D(___1a1edch)+0x8000)&~0xffff)/0x64;
-		___19eb50h[0x10+n].g = ((___19df50h[0x10+n].g*D(___1a1edch)+0x8000)&~0xffff)/0x64;
-		___19eb50h[0x10+n].b = ((___19df50h[0x10+n].b*D(___1a1edch)+0x8000)&~0xffff)/0x64;
+		___19eb50h[0x10+n].r = ((___19df50h[0x10+n].r*___1a1edch+0x8000)&~0xffff)/0x64;
+		___19eb50h[0x10+n].g = ((___19df50h[0x10+n].g*___1a1edch+0x8000)&~0xffff)/0x64;
+		___19eb50h[0x10+n].b = ((___19df50h[0x10+n].b*___1a1edch+0x8000)&~0xffff)/0x64;
 	}
 }

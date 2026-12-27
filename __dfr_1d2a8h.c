@@ -1,17 +1,17 @@
 #include "drally.h"
 #include "drally_fonts.h"
 
-	extern __BYTE__ ___19bd60h[];
-	extern __BYTE__ ___199fa4h_com_port_addr[];
+	extern __DWORD__ ___19bd60h;
+	extern __DWORD__ ___199fa4h_com_port_addr;
 	extern __BYTE__ ___1a1ef8h[];
-	extern __BYTE__ CONNECTION_TYPE[];
-	extern __BYTE__ ___199fach[];
+	extern __DWORD__ CONNECTION_TYPE;
+	extern __DWORD__ ___199fach;
 	extern __BYTE__ ___1a01e0h[];
 	extern __POINTER__ ___1a1138h__VESA101_BACKGROUND;
 	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
 	extern __BYTE__ ___185c0bh[];
 	extern __POINTER__ ___1a1108h;
-	extern __BYTE__ ___199fa0h[];
+	extern __DWORD__ ___199fa0h;
 	extern __BYTE__ ___1866b8h[];
 	extern __BYTE__ ___185b58h[];
 
@@ -46,13 +46,13 @@ void ___1d2a8h(void){
 
 	ebx = 0xc5;
 	edx = 0x97;
-	ecx = D(___19bd60h);
+	ecx = ___19bd60h;
 	D(esp+4) = ebx;
 	D(esp) = edx;
 
 	if(ecx == 0){
 
-		eax = ___61b88h(D(___199fa4h_com_port_addr));
+		eax = ___61b88h(___199fa4h_com_port_addr);
 		
 		if(eax != 0){
 
@@ -62,8 +62,8 @@ void ___1d2a8h(void){
 
 			if(eax != 0){
 
-				D(CONNECTION_TYPE) = 1;
-				D(___199fach) = 0x4b00;
+				CONNECTION_TYPE = 1;
+				___199fach = 0x4b00;
 				ebx = D(___1a01e0h+0x6c*D(___1a1ef8h)+0x2c);
 				___2415ch();
 				D(___1a01e0h+0x6c*D(___1a1ef8h)+0x2c) = ebx;
@@ -93,7 +93,7 @@ void ___1d2a8h(void){
 					edx = ebx % D(esp+8);
 					if(edx == 1){
 					
-						ebp = ___60b48h(D(___199fa0h)+5, 2);
+						ebp = ___60b48h(___199fa0h+5, 2);
 					}
 
 					___2ab50h();

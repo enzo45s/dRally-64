@@ -2,7 +2,7 @@
 #include "drally_structs_free.h"
 
 	extern __BYTE__ ___243878h[];
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___1e6ed0h[];
 	extern __POINTER__ ___24e4c0h;
 	extern __BYTE__ ___1de580h[];
@@ -26,7 +26,7 @@ void race___44304h(void){
 
 	if((int)eax >= (int)D(___243878h)){
 
-		edx = 0x35e*D(MY_CAR_IDX);
+		edx = 0x35e*MY_CAR_IDX;
 		L(ecx) = s_35e[edx/0x35e].Lap;
 		L(eax) = s_35e[edx/0x35e].Finished&0xff;
 		L(ecx) <<= 4;
@@ -42,9 +42,9 @@ void race___44304h(void){
 		H(ebx) &= 0xf;
 		ebx &= 0xffff;
 		esip = ___24e4c0h+ebx;
-		L(ebx) = B(MY_CAR_IDX);
+		L(ebx) = L(MY_CAR_IDX);
 		B(esip+4) = L(ebx);
-		esi = D(MY_CAR_IDX);
+		esi = MY_CAR_IDX;
 		ebx = 8*esi;
 		ebx += esi;
 		ebx <<= 2;

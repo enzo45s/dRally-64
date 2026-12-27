@@ -12,7 +12,7 @@
 	extern __BYTE__ ___185b58h[];
 	extern __DWORD__ CONNECTION_TYPE;
 	extern __BYTE__ ___1866b8h[];
-	extern __BYTE__ ___199f9ch[];
+	extern __DWORD__ ___199f9ch;
 
 void ___12cb8h__VESA101_PRESENTSCREEN(void);
 void ___2b5f0h(void);
@@ -74,7 +74,7 @@ void ___1d00ch(void){
 		if(___3ab5ch_cdecl(0) != 0){
 
 			CONNECTION_TYPE = 2;
-			D(___199f9ch) = 0;
+			___199f9ch = 0;
 			ecx = s_6c[D(___1a1ef8h)].color;
 			___2415ch();
 			s_6c[D(___1a1ef8h)].color = ecx;

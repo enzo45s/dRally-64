@@ -1,7 +1,7 @@
 #include "drally.h"
 #include "drally_structs_free.h"
 
-	extern __BYTE__ NUM_OF_CARS[];
+	extern int NUM_OF_CARS;
 	extern __BYTE__ ___1e6ed0h[];
 	extern __BYTE__ ___1de580h[];
 	extern __BYTE__ ___243ce4h[];
@@ -19,10 +19,10 @@ void race___56170h(void){
 	s_35e = (struct_35e_t *)___1e6ed0h;
 
 	n = -1;
-	while(++n < (int)D(NUM_OF_CARS)){
+	while(++n < (int)NUM_OF_CARS){
 
 		m = -1;
-		while(++m < (int)D(NUM_OF_CARS)){
+		while(++m < (int)NUM_OF_CARS){
 
 			if(m != n){
 				
@@ -41,7 +41,7 @@ void race___56170h(void){
 	}
 
 	n = -1;
-	while(++n < (int)D(NUM_OF_CARS)){
+	while(++n < (int)NUM_OF_CARS){
 
 		if(D(___1de580h+0x94*n+0x18) == 0){
 
@@ -87,7 +87,7 @@ void race___56170h(void){
 	m = -1;
 	while(++m < (int)D(___243ce4h)){
 
-		s_35e[___243178h[m]].Position = D(NUM_OF_CARS)-m;
+		s_35e[___243178h[m]].Position = NUM_OF_CARS-m;
 	}
 
 	D(___243c60h) = n;

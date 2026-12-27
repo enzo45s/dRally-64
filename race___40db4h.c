@@ -6,7 +6,7 @@
 	extern __BYTE__ ___243330h[];
 	extern __BYTE__ ___243334h[];
 	extern __BYTE__ ___24332ch[];
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___1e6ed0h[];
 	extern __BYTE__ ___1a10a0h[];
 	extern __BYTE__ ___1a10a8h[];
@@ -36,7 +36,7 @@ void race___40db4h(void){
 
 	if ((int)getCounter(1) > 0xbe) {
 
-		if (s_35e[D(MY_CAR_IDX)].Finished == 0) {
+		if (s_35e[MY_CAR_IDX].Finished == 0) {
 
 			D(___243cd4h) += D(___243334h);
 			D(___243ca0h) += D(___243334h);

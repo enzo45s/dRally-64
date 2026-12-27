@@ -14,7 +14,7 @@
 	extern __BYTE__ ___24387ch[];
 	extern __BYTE__ ___243878h[];
 	extern __BYTE__ ___243330h[];
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___1e6ed0h[];
 	extern __DWORD__ CONNECTION_TYPE;
 
@@ -79,8 +79,8 @@ void race___42218h(void){
 			resetCounter(3);
 			resetCounter(5);
 			resetCounter(2);
-			s_35e[D(MY_CAR_IDX)].__a4 = 0;
-			s_35e[D(MY_CAR_IDX)].ActionFlags_i = 0;
+			s_35e[MY_CAR_IDX].__a4 = 0;
+			s_35e[MY_CAR_IDX].ActionFlags_i = 0;
 			dRally_Sound_pushEffect(0x5, SFX_BEEP, 0, 0x10000, 0x28000, 0x8000);
 		}
 

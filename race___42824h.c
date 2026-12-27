@@ -64,7 +64,7 @@ typedef struct x2c_s {
 	extern __POINTER__ TRX_VAI;
 	extern __POINTER__ TRX_LR1;
 	extern car_spins_t * ___243d74h;
-	extern __BYTE__ NUM_OF_CARS[];
+	extern int NUM_OF_CARS;
 	extern __BYTE__ ___1de580h[];
 	extern __POINTER__ RACE_MINES1A_BPK;
 	extern __POINTER__ RACE_BLOWI_BPK;
@@ -90,7 +90,7 @@ typedef struct x2c_s {
 	extern __POINTER__ GEN_LAM_BPK;
 	extern __POINTER__ GEN_MES_BPK;
 	extern __POINTER__ DAMSLID_BPK;
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___1c9f10h[];
 	extern __POINTER__ RASTI1_BPK;
 	extern __BYTE__ ___1d5890h[0x1f80];
@@ -188,7 +188,7 @@ void race___42824h(void){
 	s_54 = (struct_54_t *)___1de7d0h;
 
 	n = -1;
-	while(++n < D(NUM_OF_CARS)){
+	while(++n < NUM_OF_CARS){
 
 		suffix = ((s_54[n].__24 == 1)&&((int)D(___1de580h+0x94*n) < 6)) ? "-S.BPK" : ".BPK";
 		strcat(strcpy(fname, ___196dfch[D(___1de580h+0x94*n)]), suffix);
@@ -368,28 +368,28 @@ void race___42824h(void){
 	bpk_decode2(DAMSLID_BPK, ___1a54d0h);
 	old_bpa_read("IBFILES.BPA", ___1a54d0h, "BOARDS.BPK");
 
-	if(D(0x94*D(MY_CAR_IDX)+___1de580h+0x2c) == 0){
+	if(D(0x94*MY_CAR_IDX+___1de580h+0x2c) == 0){
 
-		bpk_decode4(0x1a00, 0x1a00*D(MY_CAR_IDX)+0x8800, ___1c9f10h, ___1a54d0h);
+		bpk_decode4(0x1a00, 0x1a00*MY_CAR_IDX+0x8800, ___1c9f10h, ___1a54d0h);
 	}
 	else {
 
-		bpk_decode4(0x1a00, 0x2200*D(MY_CAR_IDX), ___1c9f10h, ___1a54d0h);
+		bpk_decode4(0x1a00, 0x2200*MY_CAR_IDX, ___1c9f10h, ___1a54d0h);
 	}
 
 	n = -1;
-	if(++n == D(MY_CAR_IDX)) n++;
+	if(++n == MY_CAR_IDX) n++;
 	bpk_decode4(0x800, 0x2200*n+0x1a00, ___1c9f10h+0x1a00, ___1a54d0h);
-	if(++n == D(MY_CAR_IDX)) n++;
+	if(++n == MY_CAR_IDX) n++;
 	bpk_decode4(0x800, 0x2200*n+0x1a00, ___1c9f10h+0x2200, ___1a54d0h);
-	if(++n == D(MY_CAR_IDX)) n++;
+	if(++n == MY_CAR_IDX) n++;
 	bpk_decode4(0x800, 0x2200*n+0x1a00, ___1c9f10h+0x2a00, ___1a54d0h);
 
 
 	old_bpa_read("IBFILES.BPA", ___1a54d0h, "RASTI1.BPK");
 	bpk_decode2(RASTI1_BPK, ___1a54d0h);
 
-	switch(D(0x94*D(MY_CAR_IDX)+___1de580h)){
+	switch(D(0x94*MY_CAR_IDX+___1de580h)){
 	case 0:
 		old_bpa_read("IBFILES.BPA", ___1a54d0h, "DAM-KUP.BPK");
 		break;
@@ -412,7 +412,7 @@ void race___42824h(void){
 		break;
 	}
 
-	bpk_decode4(0x1f80, 0x1f80*D(MY_CAR_IDX), ___1d5890h, ___1a54d0h);
+	bpk_decode4(0x1f80, 0x1f80*MY_CAR_IDX, ___1d5890h, ___1a54d0h);
 	old_bpa_read("IBFILES.BPA", ___1a54d0h, "BIGNUM6.BPK");
 	bpk_decode2(___1de210h, ___1a54d0h);
 	old_bpa_read("IBFILES.BPA", ___1a54d0h, "SMALFO4A.BPK");
@@ -429,12 +429,12 @@ void race___42824h(void){
 	bpk_decode2(SIDEBOM1_BPK, ___1a54d0h);
 	old_bpa_read("IBFILES.BPA", ___1a54d0h, "SMALLBAR.BPK");
 
-	if(D(0x94*D(MY_CAR_IDX)+___1de580h+0x2c) == 0){
+	if(D(0x94*MY_CAR_IDX+___1de580h+0x2c) == 0){
 
-		bpk_decode4(0x800, 0x800*D(MY_CAR_IDX)+0x2000, ___1d8110h, ___1a54d0h);
+		bpk_decode4(0x800, 0x800*MY_CAR_IDX+0x2000, ___1d8110h, ___1a54d0h);
 	}
 	else {
 
-		bpk_decode4(0x800, 0x800*D(MY_CAR_IDX), ___1d8110h, ___1a54d0h);
+		bpk_decode4(0x800, 0x800*MY_CAR_IDX, ___1d8110h, ___1a54d0h);
 	}
 }

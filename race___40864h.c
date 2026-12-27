@@ -5,7 +5,7 @@
 
 	extern __POINTER__ BACKBUFFER;
 	extern __BYTE__ ___1d8110h[];
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___1de580h[];
 	extern __POINTER__ SIDEBOM1_BPK;
 	extern __BYTE__ ___243cdch[];
@@ -31,23 +31,23 @@ void DamageWarning(void){
 
 	s_54 = (struct_54_t *)___1de7d0h;
 
-	if((int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x18) < 0x5000){
+	if((int)D(___1de580h+0x94*MY_CAR_IDX+0x18) < 0x5000){
 
 		if(D(___196de8h) == 0) dRally_Sound_pushEffect(2, SFX_LOOK_OUT, 0, 0x10000, 0x50000, 0x8000);
 
 		D(___196de8h) = 1;
 	}
 
-	if((int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x18) < 0x2800){
+	if((int)D(___1de580h+0x94*MY_CAR_IDX+0x18) < 0x2800){
 
 		if(D(___196dech) == 0) dRally_Sound_pushEffect(2, SFX_LOOK_OUT, 0, 0x10000, 0x50000, 0x8000);
 
 		D(___196dech) = 1;
 	}
 
-	if((int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x18) == 0){
+	if((int)D(___1de580h+0x94*MY_CAR_IDX+0x18) == 0){
 
-		if(strcmp(s_54[D(MY_CAR_IDX)].__0, "DUKE NUKEM") == 0){
+		if(strcmp(s_54[MY_CAR_IDX].__0, "DUKE NUKEM") == 0){
 
 			if(D(___196df4h) == 0) dRally_Sound_pushEffect(2, SFX_THIS_SUCKS, 0, 0x10000, 0x50000, 0x8000);
 
@@ -82,7 +82,7 @@ void race___40864h(void){
 		d += 0x200 - 64;
 	} while (--j);
 
-	D(esp+0x8) = (int)((57.0/1024.0/100.0)*(double)(int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x34));
+	D(esp+0x8) = (int)((57.0/1024.0/100.0)*(double)(int)D(___1de580h+0x94*MY_CAR_IDX+0x34));
 	
 	if((int)D(esp+8) < 0) D(esp+0x8) = 0;
 
@@ -103,7 +103,7 @@ void race___40864h(void){
 		} while (--j);
 	}
 
-	if(D(___1de580h+0x94*D(MY_CAR_IDX)+0x2c) == 0){
+	if(D(___1de580h+0x94*MY_CAR_IDX+0x2c) == 0){
 
 		if((int)D(___243cdch) <= 0){
 
@@ -136,7 +136,7 @@ void race___40864h(void){
 	}
 	else {
 			
-		D(esp+0x4) = (int)((11.0/2048.0/10.0)*(double)(int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x30));
+		D(esp+0x4) = (int)((11.0/2048.0/10.0)*(double)(int)D(___1de580h+0x94*MY_CAR_IDX+0x30));
 		
 		if((int)D(esp+4) < 0) D(esp+0x4) = 0;
 
@@ -157,7 +157,7 @@ void race___40864h(void){
 		}
 
 		n = -1;
-		while(++n < (int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x28)){
+		while(++n < (int)D(___1de580h+0x94*MY_CAR_IDX+0x28)){
 
 			__BYTE__* s = SIDEBOM1_BPK;
 			__BYTE__* d = BACKBUFFER + 0x1a00 + 8 * n + 0x60 ;
@@ -173,7 +173,7 @@ void race___40864h(void){
 		}
 	}
 
-	D(esp) = (int)(100.0-dRMath_ceil((1.0/1024.0)*(double)(int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x18)));
+	D(esp) = (int)(100.0-dRMath_ceil((1.0/1024.0)*(double)(int)D(___1de580h+0x94*MY_CAR_IDX+0x18)));
 	n = ___4256ch_cdecl(___1de210h, 0x8, 0xa, D(esp), 0, 0x2c90, -8, -16);
 
 	s = ___1de530h;

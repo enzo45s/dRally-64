@@ -2,7 +2,7 @@
 #include "netpage.h"
 
 	extern __DWORD__ ___24e3f0h[10];
-	extern __BYTE__ ___199fb8h[];
+	extern __DWORD__ ___199fb8h;
 	extern __BYTE__ ___199fb6h[];
 	extern __BYTE__ ___24cf28h[];
 	extern __BYTE__ ___24e596h[0xa];
@@ -17,7 +17,7 @@ void ___60a84h(void){
 
 	n = -1;
 	while(++n < 10) ___24e3f0h[n] = 0;
-	___24e3f0h[0] = D(___199fb8h);
+	___24e3f0h[0] = ___199fb8h;
 	
 	B(___199fb6h) = 1;
 

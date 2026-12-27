@@ -3,7 +3,7 @@
 #include "drally_structs_free.h"
 
 	extern __BYTE__ ___1e6ed0h[];
-	extern __BYTE__ NUM_OF_CARS[];
+	extern int NUM_OF_CARS;
 	extern __BYTE__ ___243cfch[];
 	extern __POINTER__ ___243d74h;
 	extern __BYTE__ ___1df520h[];
@@ -72,7 +72,7 @@ static void helper_machine_gun(double dval, int idx){
 	j = (int)((double)s_35e[idx].YLocation+dval*dRMath_cos(theta));
 
 	n = -1;
-	while(++n < (int)D(NUM_OF_CARS)){
+	while(++n < (int)NUM_OF_CARS){
 
 		if(idx != n){
 			
@@ -105,7 +105,7 @@ void race___4b62ch(int idx){
 	j = (int)((double)s_35e[idx].YLocation+35.0*dRMath_cos(theta));
 
 	n = -1;
-	while(++n < (int)D(NUM_OF_CARS)){
+	while(++n < (int)NUM_OF_CARS){
 
 		if(idx != n){
 
@@ -224,7 +224,7 @@ void race___4b62ch(int idx){
 	j = (int)((double)s_35e[idx].YLocation+55.0*dRMath_cos(theta));
 
 	n = -1;
-	while(++n < (int)D(NUM_OF_CARS)){
+	while(++n < (int)NUM_OF_CARS){
 
 		if(idx != n){
 

@@ -11,7 +11,7 @@ void ___1c178h(void){
 	extern __BYTE__ ___1a1138h__VESA101_BACKGROUND[];
 	extern __BYTE__ ___1a112ch__VESA101_ACTIVESCREEN_PTR[];
 	extern __BYTE__ ___185c0bh[];
-	extern __BYTE__ ___1a1108h[];
+	extern __POINTER__ ___1a1108h;
 	extern __BYTE__ ___24e4ach[];
 	extern __BYTE__ ___196a84h[];
 	extern __BYTE__ ___196ab8h[];
@@ -69,12 +69,12 @@ void ___1c178h(void){
 	ecx = 0x20dbf;
 	ebx = "Waiting for remote player...";
 	edx = ___185c0bh;
-	eax = D(___1a1108h);
+	eax = ___1a1108h;
 	___12e78h_cdecl(eax, edx, ebx, ecx);
 	ecx = 0x2383f;
 	ebx = "Press ESC to abort";
 	edx = ___185c0bh;
-	eax = D(___1a1108h);
+	eax = ___1a1108h;
 	___12e78h_cdecl(eax, edx, ebx, ecx);
 	___12cb8h__VESA101_PRESENTSCREEN();
 	ebx = 0x1000;

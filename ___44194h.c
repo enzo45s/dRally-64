@@ -4,7 +4,7 @@
 	extern __POINTER__ ___24e4ach;
 	extern __BYTE__ ___1a1168h[];
 	extern __POINTER__ ___24e4b4h;
-	extern __BYTE__ NUM_OF_CARS[];
+	extern int NUM_OF_CARS;
 	extern __POINTER__ ___24cee0h[4];
 
 __DWORD__ ___60b60h(__DWORD__, __DWORD__, __POINTER__, __DWORD__);
@@ -34,7 +34,7 @@ void ___44194h(void){
 	while(1){
 
 		___60a28h(2);
-		eax = ___60b60h(1, D(NUM_OF_CARS), ___24e4b4h, 0xa);
+		eax = ___60b60h(1, NUM_OF_CARS, ___24e4b4h, 0xa);
 		if(eax == 0xff) break;
 	}
 

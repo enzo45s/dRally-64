@@ -2,11 +2,11 @@
 #include "drmath.h"
 #include "drally_structs_free.h"
 
-	extern __BYTE__ NUM_OF_CARS[];
+	extern int NUM_OF_CARS;
 	extern __BYTE__ ___243c60h[];
 	extern __BYTE__ ___1e6ed0h[];
 	extern __BYTE__ ___1de580h[];
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 
 
 void dRally_Sound_pushEffect(__BYTE__ channel, __BYTE__ n, __DWORD__ unk, __DWORD__ a0, __DWORD__ a1, __DWORD__ a2);
@@ -26,7 +26,7 @@ void race___563ach(void){
 	if((int)getCounter(1) > 0xbe){
 
 		ebx = 0;
-		ecx = D(NUM_OF_CARS);
+		ecx = NUM_OF_CARS;
 		D(___243c60h) = ebx;
 
 		if((int)ecx > 0){
@@ -86,7 +86,7 @@ void race___563ach(void){
 					if(s_35e[eax/0x35e].__356 == 0){
 							
 						edx = D(___243c60h);
-						ecx = D(MY_CAR_IDX);
+						ecx = MY_CAR_IDX;
 						esi <<= 0xc;
 						s_35e[eax/0x35e].__356 = ebx;
 						L(ebx) = D(___243c60h);
@@ -135,7 +135,7 @@ void race___563ach(void){
 
 				esi = D(___243c60h);
 				esi++;
-				edi = D(NUM_OF_CARS);
+				edi = NUM_OF_CARS;
 				D(___243c60h) = esi;
 				if((int)esi >= (int)edi) break;
 			}

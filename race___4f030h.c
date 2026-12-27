@@ -28,7 +28,7 @@ typedef struct xc50_s {
 	extern xc50_t ___1f3b08h[];		// <0x1f3b08 - 0x1f4758)
 	extern int CURRENT_VIEWPORT_CENTER_X;
 	extern int CURRENT_VIEWPORT_CENTER_Y;
-	extern __BYTE__ NUM_OF_OBJECTS[];
+	extern int NUM_OF_OBJECTS;
 	extern int TRX_VIEWPORT_TL_X;
 	extern int TRX_VIEWPORT_TL_Y;
 	extern char ___19bd64h[16];
@@ -40,7 +40,7 @@ void race___4f030h(void){
 
 
 	n = -1;
-	while(++n < (int)D(NUM_OF_OBJECTS)){
+	while(++n < (int)NUM_OF_OBJECTS){
 
 		___1f3b08h[n].X_REL_VIEWPORT_CENTER = ___1f3b08h[n].TRX_X-TRX_VIEWPORT_TL_X-CURRENT_VIEWPORT_CENTER_X;
 		___1f3b08h[n].Y_REL_VIEWPORT_CENTER = ___1f3b08h[n].TRX_Y-TRX_VIEWPORT_TL_Y-CURRENT_VIEWPORT_CENTER_Y;

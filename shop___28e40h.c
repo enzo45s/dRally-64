@@ -17,7 +17,7 @@
 	extern __BYTE__ ___1a1ed0h[];
 	extern __POINTER__ ___1a01b8h[6];
 	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
-	extern __BYTE__ ___1a1e68h[];
+	extern __DWORD__ ___1a1e68h;
 	extern __POINTER__ ___1a10f4h;
 #if defined(DR_MULTIPLAYER)
 	extern __DWORD__ ___19bd60h;
@@ -139,14 +139,14 @@ void shop___28e40h(void){
 					i = -1;
 					while(++i < 0x14){
 
-						if((px = B(___1a10f4h+0x190*D(___1a1e68h)+0x14*j+i)) != 0) B(___1a112ch__VESA101_ACTIVESCREEN_PTR+esi+0x280*j+i) = px;
+						if((px = B(___1a10f4h+0x190*___1a1e68h+0x14*j+i)) != 0) B(___1a112ch__VESA101_ACTIVESCREEN_PTR+esi+0x280*j+i) = px;
 					}
 				}
 
 				___1398ch__VESA101_PRESENTRECTANGLE(0x1e0a5, ___1a112ch__VESA101_ACTIVESCREEN_PTR+0x1e0a5, 0x14f, 0x1c);
-				D(___1a1e68h)++;
+				___1a1e68h++;
 				
-				if((int)D(___1a1e68h) > 0x31) D(___1a1e68h) = 0;
+				if((int)___1a1e68h > 0x31) ___1a1e68h = 0;
 
 				switch(___5994ch()){
 				case DR_SCAN_ESCAPE:

@@ -17,7 +17,7 @@ typedef struct DR_LE menubox_s {
 	extern __BYTE__ ___185b58h[9][9];
 	extern char ___1866b8h[9][9][50];
 	extern __BYTE__ * ___1a112ch__VESA101_ACTIVESCREEN_PTR;
-	extern __BYTE__ ___1a1e68h[];
+	extern __DWORD__ ___1a1e68h;
 	extern __POINTER__ ___1a10f4h;
 
 #define COOXY(x,y) (0x280*(y)+(x))	
@@ -67,7 +67,7 @@ void ___13710h(__DWORD__ A1, __DWORD__ A2){
 					j = -1;
 					while(++j < 0x14){
 
-						px = B(___1a10f4h+(int)D(___1a1e68h)*0x190+0x14*i+j);
+						px = B(___1a10f4h+(int)___1a1e68h*0x190+0x14*i+j);
 						if(px) ___1a112ch__VESA101_ACTIVESCREEN_PTR[COOXY(mBox->x+j+9,mBox->y+n*mBox->row_h+i+11)] = px;
 					}
 				}

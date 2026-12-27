@@ -2,7 +2,7 @@
 #include "drmath.h"
 #include "drally_structs_free.h"
 
-	extern __BYTE__ NUM_OF_CARS[];
+	extern int NUM_OF_CARS;
 	extern __BYTE__ ___1e6ed0h[];
 	extern __POINTER__ ___243d74h;
 	extern __BYTE__ ___1de580h[];
@@ -46,7 +46,7 @@ void race___4dcach(void){
 	s_35e = (struct_35e_t *)___1e6ed0h;
 
 	n = -1;
-	while(++n < (int)D(NUM_OF_CARS)){
+	while(++n < (int)NUM_OF_CARS){
 
 		s_35e[n].__fc = (float)(double)s_35e[n].__fc/1.15;
 		s_35e[n].__100 = (float)(double)s_35e[n].__100/1.15;
@@ -54,10 +54,10 @@ void race___4dcach(void){
 	}
 	
 	n = -1;
-	while(++n < (int)(D(NUM_OF_CARS)-1)){
+	while(++n < (int)(NUM_OF_CARS-1)){
 
 		k = n;
-		while(++k < (int)D(NUM_OF_CARS)){
+		while(++k < (int)NUM_OF_CARS){
 
 			D(esp+0x68) = (int)((double)s_35e[k].XLocation-(double)s_35e[n].XLocation);
 			D(esp+0x64) = (int)((double)s_35e[k].YLocation-(double)s_35e[n].YLocation);

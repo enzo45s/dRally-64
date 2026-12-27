@@ -34,8 +34,8 @@
 	extern __DWORD__ ___19bd60h;
 #endif // DR_MULTIPLAYER
 	extern __BYTE__ ___185c0bh[];
-	extern __BYTE__ ___1a10fch[];
-	extern __BYTE__ ___1a1108h[];
+	extern __POINTER__ ___1a10fch;
+	extern __POINTER__ ___1a1108h;
 
 enum e_difficulty {
     SPEED_MAKES_ME_DIZZY,

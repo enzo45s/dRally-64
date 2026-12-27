@@ -20,9 +20,9 @@ typedef struct spectator_s {
 	extern __BYTE__ ___2432b8h[];
 	extern __BYTE__ ___2432b0h[];
 	extern __BYTE__ ___2432bch[];
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___2432b4h[];
-	extern __BYTE__ NUM_OF_CARS[];
+	extern int NUM_OF_CARS;
 	extern __POINTER__ ___243d74h;
 	extern __BYTE__ ___24389ch[];
 	extern __BYTE__ ___2432c0h[];
@@ -74,10 +74,10 @@ void race___4ff50h(void){
 	D(___2432b8h) = D(esp+0xe8)+s_35e[D(___243c60h)].__4-0x4;
 	D(___2432bch) = D(esp+0xe4)+s_35e[D(___243c60h)].__8-0x4;
 
-	if(D(___243c60h) != D(MY_CAR_IDX)){
+	if(D(___243c60h) != MY_CAR_IDX){
 
-		eax = (int)(s_35e[D(___243c60h)].XLocation-s_35e[D(MY_CAR_IDX)].XLocation);
-		edx = (int)(s_35e[D(___243c60h)].YLocation-s_35e[D(MY_CAR_IDX)].YLocation);
+		eax = (int)(s_35e[D(___243c60h)].XLocation-s_35e[MY_CAR_IDX].XLocation);
+		edx = (int)(s_35e[D(___243c60h)].YLocation-s_35e[MY_CAR_IDX].YLocation);
 		ecx = 0x9000-75*dRMath_magnitude2_i(eax, edx);
 
 		if((int)ecx > 0x1000){
@@ -100,7 +100,7 @@ void race___4ff50h(void){
 		D(esp+0xf4) = (int)(5*n*D(esp+0xd0)+0x80)>>8;
 
 		i = -1;
-		while(++i < (int)D(NUM_OF_CARS)){
+		while(++i < (int)NUM_OF_CARS){
 
 			if(i != D(___243c60h)){
 
@@ -163,10 +163,10 @@ void race___4ff50h(void){
 						___1df720h[5*i+j].dead = 1;
 						___1df720h[5*i+j].frame = 0;
 
-						if(D(___243c60h) != D(MY_CAR_IDX)){
+						if(D(___243c60h) != MY_CAR_IDX){
 
-							eax = (int)(s_35e[D(___243c60h)].XLocation-s_35e[D(MY_CAR_IDX)].XLocation);
-							edx = (int)(s_35e[D(___243c60h)].YLocation-s_35e[D(MY_CAR_IDX)].YLocation);
+							eax = (int)(s_35e[D(___243c60h)].XLocation-s_35e[MY_CAR_IDX].XLocation);
+							edx = (int)(s_35e[D(___243c60h)].YLocation-s_35e[MY_CAR_IDX].YLocation);
 							ecx = 0x10000-75*dRMath_magnitude2_i(eax, edx);
 
 							if((int)ecx > 0x1000){

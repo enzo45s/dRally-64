@@ -6,7 +6,7 @@
 	extern __BYTE__ ___1e6ed0h[];
 	extern __BYTE__ ___243cfch[];
 	extern __BYTE__ ___1de580h[];
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___196db8h[];
 	extern __BYTE__ ___243d24h[];
 	extern __BYTE__ ___243d20h[];
@@ -123,7 +123,7 @@ void race___4c434h(void){
 				s_35e[D(___243c60h)].__b0 *= 0.986f;
 			}
 
-			if(D(MY_CAR_IDX) == D(___243c60h)){
+			if(MY_CAR_IDX == D(___243c60h)){
 
 				if(D(___1de580h+0x94*D(___243c60h)+0x58) == 1) D(___196db8h)++;
 				if(D(___1de580h+0x94*D(___243c60h)+0x58) == 0) D(___196db8h) = 0;

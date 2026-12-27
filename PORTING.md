@@ -79,3 +79,5 @@ Schermata iniziale con controllo file (A per partire). Dopo 30 s di schermo nero
     make clean && make CC="clang -fsanitize=alignment" FLAGS="-O1 -g"
     ./drally_linux 2> allineamento.txt      # dalla cartella degli asset
 Ogni riga "misaligned address" e' un possibile blocco su N64.
+
+`python3 n64/type_audit.py`: variabili extern con dimensione incoerente (devono restare solo array/byte innocui: 9).

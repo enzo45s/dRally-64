@@ -4,9 +4,9 @@
     extern NetPage * ___24e4c0h;
     extern __BYTE__ ___199fb6h[];
     extern __DWORD__ ___24e3f0h[10];
-    extern __BYTE__ ___199fb8h[];
+    extern __DWORD__ ___199fb8h;
     extern NetPage * ___24e4ach;
-    extern __BYTE__ ___199fd0h[];
+    extern __DWORD__ ___199fd0h;
     extern __BYTE__ ___24cf28h[];
     extern __BYTE__ ___24e596h[0xa];
 
@@ -24,10 +24,10 @@ __DWORD__ ___60b60h(__DWORD__ A1, __DWORD__ A2, __POINTER__ A3, int A4){
 	npg_writeb(___24e4c0h, 0xd3);
 	npg_writeb(___24e4c0h, A1);
 	npg_writeb(___24e4c0h, B(___199fb6h));
-	npg_writeb(___24e4c0h, B(___199fb8h));
-	npg_writeb(___24e4c0h, D(___199fb8h)>>8);
-	npg_writeb(___24e4c0h, D(___199fb8h)>>0x10);
-	npg_writeb(___24e4c0h, D(___199fb8h)>>0x18);
+	npg_writeb(___24e4c0h, L(___199fb8h));
+	npg_writeb(___24e4c0h, ___199fb8h>>8);
+	npg_writeb(___24e4c0h, ___199fb8h>>0x10);
+	npg_writeb(___24e4c0h, ___199fb8h>>0x18);
 
 	eax = -1;
 	while(++eax < A4) npg_writeb(___24e4c0h, B(A3+eax));
@@ -46,7 +46,7 @@ __DWORD__ ___60b60h(__DWORD__ A1, __DWORD__ A2, __POINTER__ A3, int A4){
 			if(npg_done(___24e4ach)) return (D(esp+0xc) != 0xffffffff) ? B(___199fb6h) : 0xff;
 		}
 
-		D(___199fd0h) = __GET_TIMER_TICKS();
+		___199fd0h = __GET_TIMER_TICKS();
 
 		edx = 0;
 		while(1){
@@ -110,14 +110,14 @@ __DWORD__ ___60b60h(__DWORD__ A1, __DWORD__ A2, __POINTER__ A3, int A4){
 					if(npg_done(___24e4ach)) return (D(esp+0xc) != 0xffffffff) ? B(___199fb6h) : 0xff;
 				}
 
-				D(___199fd0h) = __GET_TIMER_TICKS();
+				___199fd0h = __GET_TIMER_TICKS();
 				edx = 0;
 			}
 			else {
 
 				___6168ch();
 				
-				eax = D(___199fd0h)+5;
+				eax = ___199fd0h+5;
 				if(eax <= __GET_TIMER_TICKS()){
 						
 					edx = 1;
@@ -136,7 +136,7 @@ __DWORD__ ___60b60h(__DWORD__ A1, __DWORD__ A2, __POINTER__ A3, int A4){
 			if((int)edi > (int)___24e3f0h[eax]) edi = ___24e3f0h[eax];
 		}
 
-        if(edi == D(___199fb8h)){
+        if(edi == ___199fb8h){
 
 			edi = 0;
 			edx = B(___199fb6h);
@@ -144,7 +144,7 @@ __DWORD__ ___60b60h(__DWORD__ A1, __DWORD__ A2, __POINTER__ A3, int A4){
 			eax = -1;
 			while(++eax < edx){
 
-				if(D(___199fb8h) != ___24e3f0h[eax]){
+				if(___199fb8h != ___24e3f0h[eax]){
 				
 					if((B(___24e596h+eax) = B(___199fb6h)) != 0) edi++;
 				}
@@ -160,10 +160,10 @@ __DWORD__ ___60b60h(__DWORD__ A1, __DWORD__ A2, __POINTER__ A3, int A4){
 				npg_writeb(___24e4c0h, 0xc5);
 				npg_writeb(___24e4c0h, A1);
 				npg_writeb(___24e4c0h, B(___199fb6h));
-				npg_writeb(___24e4c0h, B(___199fb8h));
-				npg_writeb(___24e4c0h, D(___199fb8h)>>8);
-				npg_writeb(___24e4c0h, D(___199fb8h)>>0x10);
-				npg_writeb(___24e4c0h, D(___199fb8h)>>0x18);
+				npg_writeb(___24e4c0h, L(___199fb8h));
+				npg_writeb(___24e4c0h, ___199fb8h>>8);
+				npg_writeb(___24e4c0h, ___199fb8h>>0x10);
+				npg_writeb(___24e4c0h, ___199fb8h>>0x18);
 
 				eax = -1;
 				while(++eax < A4) npg_writeb(___24e4c0h, B(A3+eax));
@@ -182,7 +182,7 @@ __DWORD__ ___60b60h(__DWORD__ A1, __DWORD__ A2, __POINTER__ A3, int A4){
 			if(npg_stopb(___24e4ach, 0xc5)) break;
 		}
 
-		D(___199fd0h) = __GET_TIMER_TICKS();
+		___199fd0h = __GET_TIMER_TICKS();
 
 		edx = 0;
 		while(1){
@@ -210,14 +210,14 @@ __DWORD__ ___60b60h(__DWORD__ A1, __DWORD__ A2, __POINTER__ A3, int A4){
 					if(npg_stopb(___24e4ach, 0xc5)) break;
 				}
 
-				D(___199fd0h) = __GET_TIMER_TICKS();
+				___199fd0h = __GET_TIMER_TICKS();
 				edx = 0;
 			}
 			else {
 
 				___6168ch();
 
-				eax = D(___199fd0h)+5;
+				eax = ___199fd0h+5;
 				if(eax <= __GET_TIMER_TICKS()){
 
 					edx = 1;

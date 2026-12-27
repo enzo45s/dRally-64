@@ -10,7 +10,7 @@
 	extern int Y___243c90h;
 	extern int X___243c8ch;
 	extern int ___243cbch;
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___1de580h[];
 	extern int CURRENT_VIEWPORT_W;
 	extern int CURRENT_VIEWPORT_CENTER_X;
@@ -56,7 +56,7 @@ void race___49a34h(void){
 	Y___243c90h = 0;
 	X___243c8ch = 0;
 	___243cbch = 0;
-	F32(___243cf0h) = 3.75/(double)F32(___1de580h+0x94*D(MY_CAR_IDX)+0x14);
+	F32(___243cf0h) = 3.75/(double)F32(___1de580h+0x94*MY_CAR_IDX+0x14);
 	CURRENT_VIEWPORT_W = 256;
 	CURRENT_VIEWPORT_H = 200;
 	CURRENT_VIEWPORT_CENTER_X = 128;

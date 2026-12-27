@@ -19,7 +19,7 @@ typedef struct spectator_s {
 	extern __BYTE__ ___1e6ed0h[];
 	extern __POINTER__ ___243d74h;
 	extern __BYTE__ ___1de580h[];
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 
 int rand_watcom106(void);
 void dRally_Sound_pushEffect(__BYTE__ channel, __BYTE__ n, __DWORD__ unk, __DWORD__ a0, __DWORD__ a1, __DWORD__ a2);
@@ -57,10 +57,10 @@ void race___52ac4h(void){
 				s_35e[D(___243c60h)].__104 = (float)(rand_watcom106()%0xa-5);
 				s_35e[D(___243c60h)].__352 = 0x2d;
 
-				if(D(___243c60h) != D(MY_CAR_IDX)){
+				if(D(___243c60h) != MY_CAR_IDX){
 
-					a = (int)((double)s_35e[D(___243c60h)].XLocation-(double)s_35e[D(MY_CAR_IDX)].XLocation);
-					b = (int)((double)s_35e[D(___243c60h)].YLocation-(double)s_35e[D(MY_CAR_IDX)].YLocation);
+					a = (int)((double)s_35e[D(___243c60h)].XLocation-(double)s_35e[MY_CAR_IDX].XLocation);
+					b = (int)((double)s_35e[D(___243c60h)].YLocation-(double)s_35e[MY_CAR_IDX].YLocation);
 					c = 0x10000-0x4b*sqrt(a*a+b*b);
 
 					if((int)c > 0x1000) dRally_Sound_pushEffect(3, rand_watcom106()%3+7, 0, c,  0x50000, 0x8000);

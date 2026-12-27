@@ -1,6 +1,6 @@
 #include "drally.h"
 
-	extern __BYTE__ NUM_OF_CARS[];
+	extern int NUM_OF_CARS;
 	extern __BYTE__ ___243878h[];
 	extern __BYTE__ ___243330h[];
 
@@ -20,7 +20,7 @@ void ___44130h_cdecl(__DWORD__ A0){
 ___44143h:
 	eax = 2;
 	___60a28h(eax);
-	edx = D(NUM_OF_CARS);
+	edx = NUM_OF_CARS;
 	eax = ebx;
 	eax = ___60b48h(eax, edx);
 	if(L(eax) != 0xff) goto ___44143h;

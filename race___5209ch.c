@@ -5,7 +5,7 @@
 	extern __BYTE__ ___243334h[];
 	extern __BYTE__ ___196dd4h[];
 	extern __BYTE__ ___1f2488h[];
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___1de580h[];
 	extern int TRX_WIDTH;
 	extern __POINTER__ TRX_IMA;
@@ -122,7 +122,7 @@ void race___5209ch(void){
 
 								eax = rand_watcom106();
 								edx = eax % 0x64;
-								eax = 0x94*D(MY_CAR_IDX);
+								eax = 0x94*MY_CAR_IDX;
 
 								if(D(eax+___1de580h+0x2c) == 0){
 

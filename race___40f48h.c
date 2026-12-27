@@ -6,7 +6,7 @@
 	extern __BYTE__ ___243330h[];
 	extern __BYTE__ ___243334h[];
 	extern __BYTE__ ___24332ch[];
-	extern __BYTE__ MY_CAR_IDX[];
+	extern int MY_CAR_IDX;
 	extern __BYTE__ ___1e6ed0h[];
 	extern __BYTE__ ___243cd4h[];
 	extern __BYTE__ ___243ca0h[];
@@ -101,7 +101,7 @@ void race___40f48h(void){
 
 	if((int)getCounter(1) > 0xbe){
 
-		if(s_35e[D(MY_CAR_IDX)].Finished == 0){
+		if(s_35e[MY_CAR_IDX].Finished == 0){
 
             D(___243cd4h) += D(___243334h);
             D(___243ca0h) += D(___243334h);
@@ -371,7 +371,7 @@ void race___40f48h(void){
     D(___1c9ee0h+0xc) = s_35e[D(___243854h+0xc)].Position;
 
 // SPEEDMETER
-    eax = (int)(162.0*((double)s_35e[D(MY_CAR_IDX)].__b0/(double)F32(___1de580h+0x94*D(MY_CAR_IDX)+4)));
+    eax = (int)(162.0*((double)s_35e[MY_CAR_IDX].__b0/(double)F32(___1de580h+0x94*MY_CAR_IDX+4)));
     eax++;
     if((int)eax < 1) eax = 1;
     ebp = 4*eax;
@@ -411,7 +411,7 @@ void race___40f48h(void){
         ebp = ebp+0x4;
     }
 
-    if((int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x2c) == 0){
+    if((int)D(___1de580h+0x94*MY_CAR_IDX+0x2c) == 0){
 
 // NO WEAPONS - TIME
         if((int)D(___243cdch) <= 0){
@@ -429,7 +429,7 @@ void race___40f48h(void){
     else {
 
 // AMMO BAR
-        n = (int)((11.0/2048.0/10.0)*(double)(int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x30));
+        n = (int)((11.0/2048.0/10.0)*(double)(int)D(___1de580h+0x94*MY_CAR_IDX+0x30));
         n = (n < 0) ? 0x37 : 0x37-n;
 
         if(n != 0){
@@ -448,7 +448,7 @@ void race___40f48h(void){
 
 // MINES BAR
         n = -1;
-        while(++n < (int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x28)){
+        while(++n < (int)D(___1de580h+0x94*MY_CAR_IDX+0x28)){
 
             __BYTE__* s = SIDEBOM1_BPK;
             __BYTE__* d = BACKBUFFER + 0x5200 + 0x8 * n + 0x60 - 0x40 + CURRENT_VIEWPORT_X;
@@ -465,7 +465,7 @@ void race___40f48h(void){
     }
 
 // TURBO BAR SOMETHING
-    n = (int)((57.0/1024.0/100.0)*(double)(int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x34));
+    n = (int)((57.0/1024.0/100.0)*(double)(int)D(___1de580h+0x94*MY_CAR_IDX+0x34));
     n = (n < 0) ? 0x3a : 0x3a-n;
 
     if(n != 0){
@@ -484,7 +484,7 @@ void race___40f48h(void){
     }
 
 // DAMAGE PERCENTAGE SYMBOL
-    n = (int)(100.0-dRMath_ceil((double)(int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x18)*(1.0/1024.0)));
+    n = (int)(100.0-dRMath_ceil((double)(int)D(___1de580h+0x94*MY_CAR_IDX+0x18)*(1.0/1024.0)));
     k = ___4256ch_cdecl(___1de210h, 8, 10, n, 0, CURRENT_VIEWPORT_X+0x8e2e, -8, -16);
 
     s = ___1de530h;
@@ -502,7 +502,7 @@ void race___40f48h(void){
     DamageWarning();
 
 // MY CAR DAMAGE PREVIEW
-    if((n = (int)dRMath_ceil((double)(int)D(___1de580h+0x94*D(MY_CAR_IDX)+0x18)/20480.0)) < 0) n = 0;
+    if((n = (int)dRMath_ceil((double)(int)D(___1de580h+0x94*MY_CAR_IDX+0x18)/20480.0)) < 0) n = 0;
     
     s = ___1d5890h + 0x540 * (5 - n);
     d = BACKBUFFER + 0x200 *  50 + CURRENT_VIEWPORT_X + 0x20;
