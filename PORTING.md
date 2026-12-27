@@ -74,3 +74,8 @@ ROM o asset, e chiarire i diritti prima di pubblicare i sorgenti.
 
 ## Diagnostica
 Schermata iniziale con controllo file (A per partire). Dopo 30 s di schermo nero, o con L+R+Z, compare la schermata di errore con gli ultimi passi. Conservare build/drally.elf.
+
+## Caccia agli accessi non allineati (sul Mac)
+    make clean && make CC="clang -fsanitize=alignment" FLAGS="-O1 -g"
+    ./drally_linux 2> allineamento.txt      # dalla cartella degli asset
+Ogni riga "misaligned address" e' un possibile blocco su N64.

@@ -258,6 +258,11 @@ __BYTE__ * S3M_getHeaderOrderList(s3m_t * s3m);
 
 void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, const char * sfx_f, __DWORD__ num_ch){
 
+#if defined(DR_NO_AUDIO)
+	/* N64: audio ancora da riscrivere; SOUND_LOADED resta 0. */
+	return;
+#endif
+
     int		n, size_s3m, size_xm;
 	s3m_t *	musics_s3m;
 	xm_t *	effects_xm;
