@@ -5,6 +5,14 @@
     extern __POINTER__ CPY_GEN_MES_BPK;
     extern __BYTE__ ___1d7810h[];
 
+#if defined(DR_CONSOLE)
+#define DR_PRESS_CONTINUE "      PRESS A TO CONTINUE       "
+#define DR_ABORT_KEYS     "     START - YES     A - NO     "
+#else
+#define DR_PRESS_CONTINUE "    PRESS ENTER TO CONTINUE     "
+#define DR_ABORT_KEYS     "             Y / N              "
+#endif
+
 static const char * MSG_GAME_PAUSED[9] = {
 	[0] = "                                ",
 	[1] = "                                ",
@@ -14,7 +22,7 @@ static const char * MSG_GAME_PAUSED[9] = {
 	[5] = "                                ",
 	[6] = "                                ",
 	[7] = "                                ",
-	[8] = "    PRESS ENTER TO CONTINUE     "
+	[8] = DR_PRESS_CONTINUE
 };
 
 static const char * MSG_RACE_OVER[9] = {
@@ -26,7 +34,7 @@ static const char * MSG_RACE_OVER[9] = {
 	[5] = "                                ",
 	[6] = "                                ",
 	[7] = "                                ",
-	[8] = "    PRESS ENTER TO CONTINUE     "
+	[8] = DR_PRESS_CONTINUE
 };
 
 static const char * MSG_ABOUT_TO_ABORT[9] = {
@@ -47,7 +55,7 @@ static const char * MSG_ABORT_RACE[9] = {
 	[2] = "                                ",
 	[3] = "      A B O R T   R A C E !     ",
 	[4] = "                                ",
-	[5] = "             Y / N              ",
+	[5] = DR_ABORT_KEYS,
 	[6] = "                                ",
 	[7] = "                                ",
 	[8] = "                                "
@@ -59,7 +67,7 @@ static const char * MSG_ABORT_DEMO[9] = {
 	[2] = "                                ",
 	[3] = "      A B O R T   D E M O !     ",
 	[4] = "                                ",
-	[5] = "             Y / N              ",
+	[5] = DR_ABORT_KEYS,
 	[6] = "                                ",
 	[7] = "                                ",
 	[8] = "                                "
@@ -77,6 +85,19 @@ static const char * MSG_CONNECTION_LOST[9] = {
 	[8] = "      PRESS ENTER TO ABORT      "
 };
 
+#if defined(DR_CONSOLE)
+static const char * MSG_WELCOME[9] = {
+	[0] = "     WELCOME TO DEATH RALLY!    ",
+	[1] = "                                ",
+	[2] = "   A - GAS          B - BRAKE   ",
+	[3] = "   Z - MACHINE GUN  R - TURBO   ",
+	[4] = "   L - DROP MINE    C DOWN-HORN ",
+	[5] = "   STICK - STEERING             ",
+	[6] = "   START - ABORT RACE           ",
+	[7] = "                                ",
+	[8] = "      PRESS A TO CONTINUE       ",
+};
+#else
 static const char * MSG_WELCOME[9] = {
 	[0] = "     WELCOME TO DEATH RALLY!    ",
 	[1] = "                                ",
@@ -86,8 +107,9 @@ static const char * MSG_WELCOME[9] = {
 	[5] = "   TAB-TOGGLE STATUS BAR        ",
 	[6] = "   ESC-ABORT RACE               ",
 	[7] = "                                ",
-	[8] = "    PRESS ENTER TO CONTINUE     "
+	[8] = DR_PRESS_CONTINUE
 };
+#endif
 
 // GAME PAUSED BACKGROUND
 static void race___477d4h(void){

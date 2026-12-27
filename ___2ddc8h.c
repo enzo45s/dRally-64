@@ -1,4 +1,9 @@
 #include "drally.h"
+#if defined(DR_CONSOLE)
+#define DR_KEY_BACK "B"
+#else
+#define DR_KEY_BACK "Esc"
+#endif
 #include "drally_fonts.h"
 
 	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
@@ -52,7 +57,7 @@ void ___2ddc8h(void){
 	VESA101_16X16_FORMAT_PRINT("Exit the Underground Market and", 170, 156);
 	VESA101_16X16_FORMAT_PRINT("enter the Race Sign-Up.", 170, 172);
 	VESA101_16X16_FORMAT_PRINT("", 170, 188);
-	VESA101_16X16_FORMAT_PRINT("Press [Esc{ for previous menu", 170, 204);
+	VESA101_16X16_FORMAT_PRINT("Press [" DR_KEY_BACK "{ for previous menu", 170, 204);
 
 	___259e0h_cdecl(0x1b0, 0x10d, D(___1a1ee8h), ___1a1ea0h, ___1865fch);
 }

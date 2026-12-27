@@ -1,6 +1,7 @@
 #include "drally.h"
 #include "drally_fonts.h"
 #include "drally_keyboard.h"
+#include "dr_menu.h"
 #include "sfx.h"
 
 #pragma pack(1)
@@ -50,7 +51,7 @@ static void helper_menu(menubox_t * mbox, __POINTER__ font, int menu_i){
 	int 	n, mbox_x, mbox_y;
 
 	mbox_x = mbox->x+7;
-	mbox_y = mbox->y+mbox->row_h*mbox->row_i+5;
+	mbox_y = mbox->y+mbox->row_h*(mbox->row_i-dr_menu_skipped(menu_i, mbox->row_i))+5;
 
 	n = -1;
 	while(++n < 22) memset(___1a112ch__VESA101_ACTIVESCREEN_PTR+0x280*(mbox_y+n+5)+mbox_x+2, 0xc4, mbox->w-20);
@@ -68,7 +69,7 @@ static void helper_icon(__DWORD__ A1){
 	
 	mbox = &___185a5ch[A1];
 	mbox_x = mbox->x+9;
-	mbox_y = mbox->y+mbox->row_h*mbox->row_i+11;
+	mbox_y = mbox->y+mbox->row_h*(mbox->row_i-dr_menu_skipped(A1, mbox->row_i))+11;
 
 	j = -1;
 	while(++j < 20){
@@ -88,7 +89,8 @@ static void helper_icon(__DWORD__ A1){
 static void menu___14010h(__DWORD__ A1){
 
 	helper_menu(&___185a5ch[A1], ___1a10e0h, A1);
-	while(!___185b58h[A1][changerow(&___185a5ch[A1], -1)]);
+	do changerow(&___185a5ch[A1], -1);
+	while(!___185b58h[A1][___185a5ch[A1].row_i] || dr_menu_hidden(A1, ___185a5ch[A1].row_i));
 	helper_menu(&___185a5ch[A1], ___1a10cch, A1);
 	helper_icon(A1);
 }
@@ -97,7 +99,8 @@ static void menu___14010h(__DWORD__ A1){
 static void menu___14368h(__DWORD__ A1){
 
 	helper_menu(&___185a5ch[A1], ___1a10e0h, A1);
-	while(!___185b58h[A1][changerow(&___185a5ch[A1], 1)]);
+	do changerow(&___185a5ch[A1], 1);
+	while(!___185b58h[A1][___185a5ch[A1].row_i] || dr_menu_hidden(A1, ___185a5ch[A1].row_i));
 	helper_menu(&___185a5ch[A1], ___1a10cch, A1);
 	helper_icon(A1);
 }
@@ -155,6 +158,7 @@ int ___146c4h_cdecl(__DWORD__ A1){
 			else {
 
 				if(___185a5ch[A1].row_i == (___185a5ch[A1].row_n-1)) break;
+				if(dr_menu_hidden(A1, ___185a5ch[A1].row_n-1)) break;
 				menu___13cech(A1); // MENU LAST ITEM
 				dRally_Sound_pushEffect(1, SFX_CLICK_2, 0, ___24cc54h_sfx_volume, 0x28000, 0x8000);
 			}

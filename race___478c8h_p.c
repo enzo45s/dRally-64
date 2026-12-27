@@ -253,6 +253,10 @@ void race___478c8h(__DWORD__ A1){
 		___59cd8h();
 		if((kmap[DR_SCAN_ENTER] != 0)||(kmap[DR_SCAN_KP_ENTER] != 0)||(kmap[DR_SCAN_Y] != 0)||(kmap[DR_SCAN_N] != 0)) n = 0x1;
 		if(kmap[DR_SCAN_F1] != 0) j = n = 0x1;
+#if defined(DR_CONSOLE)
+		/* conferma dell'abbandono: di nuovo Start (ESC) invece di Y */
+		if((D(___243d14h) == -1)&&(kmap[DR_SCAN_ESCAPE] == 1)){ D(___243d14h) = 0x1; n = 0x1; }
+#endif
 		if((D(___243d14h) == -1)&&(kmap[DR_SCAN_Y] == 1)) D(___243d14h) = 0x1;
 
 		resetCounter(2);

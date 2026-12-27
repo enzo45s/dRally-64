@@ -1,5 +1,6 @@
 #include "drally.h"
 #include "drally_fonts.h"
+#include "dr_menu.h"
 
 #pragma pack(1)
 
@@ -37,27 +38,30 @@ void ___13710h(__DWORD__ A1, __DWORD__ A2){
 	mList = ___1866b8h[A1];
 	mSwitch = ___185b58h[A1];
 
-	___13248h_cdecl(mBox->x, mBox->y, mBox->w, mBox->h, A2);
+	___13248h_cdecl(mBox->x, mBox->y, mBox->w, mBox->h - mBox->row_h*dr_menu_skipped(A1, mBox->row_n), A2);
 
 	n = -1;
 	while(++n < mBox->row_n){
+
+		if(dr_menu_hidden(A1, n)) continue;
+		int v = n - dr_menu_skipped(A1, n);	/* posizione sullo schermo */
 
 		if(n != mBox->row_i){
 
 			if((mSwitch[n] != 1)||(A2 == 0)){
 
-				___12e78h_v3(___1a10d0h___185ba9h, mList[n], mBox->x+32, mBox->y+n*mBox->row_h+5);
+				___12e78h_v3(___1a10d0h___185ba9h, mList[n], mBox->x+32, mBox->y+v*mBox->row_h+5);
 			}
 			else {
 
-				___12e78h_v3(___1a10e0h___185ba9h, mList[n], mBox->x+32, mBox->y+n*mBox->row_h+5);
+				___12e78h_v3(___1a10e0h___185ba9h, mList[n], mBox->x+32, mBox->y+v*mBox->row_h+5);
 			}
 		}
 		else {
 
 			if(A2 == 0){
 
-				___12e78h_v3(___1a10d0h___185ba9h, mList[n], mBox->x+32, mBox->y+n*mBox->row_h+5);
+				___12e78h_v3(___1a10d0h___185ba9h, mList[n], mBox->x+32, mBox->y+v*mBox->row_h+5);
 			}
 			else {
 
@@ -68,11 +72,11 @@ void ___13710h(__DWORD__ A1, __DWORD__ A2){
 					while(++j < 0x14){
 
 						px = B(___1a10f4h+(int)___1a1e68h*0x190+0x14*i+j);
-						if(px) ___1a112ch__VESA101_ACTIVESCREEN_PTR[COOXY(mBox->x+j+9,mBox->y+n*mBox->row_h+i+11)] = px;
+						if(px) ___1a112ch__VESA101_ACTIVESCREEN_PTR[COOXY(mBox->x+j+9,mBox->y+v*mBox->row_h+i+11)] = px;
 					}
 				}
 
-				___12e78h_v3(___1a10cch___185ba9h, mList[n], mBox->x+32, mBox->y+n*mBox->row_h+5);
+				___12e78h_v3(___1a10cch___185ba9h, mList[n], mBox->x+32, mBox->y+v*mBox->row_h+5);
 			}
 		}
 	}

@@ -1,4 +1,9 @@
 #include "drally.h"
+#if defined(DR_CONSOLE)
+#define DR_KEY_BACK "B"
+#else
+#define DR_KEY_BACK "ESC"
+#endif
 #include "drally_fonts.h"
 #include "drally_structs_fixed.h"
 
@@ -14,7 +19,7 @@ static const char40 ___192870h[5][6] = {
 		[2] = "You have 3 races to pay me back the",
 		[3] = "[$18,000{. Fair is fair [<GRIN>{.",
 		[4] = "",
-		[5] = "Press [ESC{ to go back to the shop."
+		[5] = "Press [" DR_KEY_BACK "{ to go back to the shop."
 	},
 	[1] = {
 		[0] = "[Loan of $9,000 granted.",
@@ -22,7 +27,7 @@ static const char40 ___192870h[5][6] = {
 		[2] = "You have 3 races to pay me back the",
 		[3] = "[$13,500{. Fair is fair [<GRIN>{.",
 		[4] = "",
-		[5] = "Press [ESC{ to go back to the shop."
+		[5] = "Press [" DR_KEY_BACK "{ to go back to the shop."
 	},
 	[2] = {
 		[0] = "[Loan of $6,000 granted.",
@@ -30,7 +35,7 @@ static const char40 ___192870h[5][6] = {
 		[2] = "You have 3 races to pay me back the",
 		[3] = "[$9,000{. Fair is fair [<GRIN>{.",
 		[4] = "",
-		[5] = "Press [ESC{ to go back to the shop."
+		[5] = "Press [" DR_KEY_BACK "{ to go back to the shop."
 	},
 	[3] = {
 		[0] = "[Loan of $3,000 granted.",
@@ -38,7 +43,7 @@ static const char40 ___192870h[5][6] = {
 		[2] = "You have 3 races to pay me back the",
 		[3] = "[$4,500{. Fair is fair [<GRIN>{.",
 		[4] = "",
-		[5] = "Press [ESC{ to go back to the shop."
+		[5] = "Press [" DR_KEY_BACK "{ to go back to the shop."
 	},
 	[4] = {
 		[0] = "[Loan of $1,500 granted.",
@@ -46,7 +51,7 @@ static const char40 ___192870h[5][6] = {
 		[2] = "You have 3 races to pay me back the",
 		[3] = "[$2,250{. Fair is fair [<GRIN>{.",
 		[4] = "",
-		[5] = "Press [ESC{ to go back to the shop."
+		[5] = "Press [" DR_KEY_BACK "{ to go back to the shop."
 	}
 };
 
