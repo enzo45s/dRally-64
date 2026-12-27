@@ -71,7 +71,6 @@ void PackIP(IPaddress ipAddr, PackedIP *ipPack) {
 }
 #endif
 
-typedef unsigned int __DWORD__;
 __DWORD__ reg_ax;
 __DWORD__ reg_bx;
 __DWORD__ reg_cx;

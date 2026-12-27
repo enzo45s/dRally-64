@@ -1,0 +1,26 @@
+# ROM Nintendo 64.  Uso:  gmake -f Makefile.n64   (asset in n64/filesystem/)
+BUILD_DIR = build
+include $(N64_INST)/include/n64.mk
+
+GAME_SRCS := $(patsubst %.o,%.c,$(shell grep -E '^[A-Z_]*OBJS :=' Makefile | cut -d= -f2))
+SRCS := $(GAME_SRCS) $(wildcard n64/platform/*.c)
+OBJS := $(SRCS:%.c=$(BUILD_DIR)/%.o)
+ASSETS := $(wildcard n64/filesystem/* n64/filesystem/*/*)
+
+N64_CFLAGS := $(filter-out -Werror,$(N64_CFLAGS)) -In64/compat -DDR_LETTERBOX \
+              -fno-strict-aliasing -fwrapv \
+              -Wno-incompatible-pointer-types
+$(BUILD_DIR)/drally.o: N64_CFLAGS += -Dmain=drally_main
+
+all: drally.z64
+$(BUILD_DIR)/drally.dfs: $(ASSETS)
+$(BUILD_DIR)/drally.dfs: N64_MKDFS_ROOT := n64/filesystem
+$(BUILD_DIR)/drally.elf: $(OBJS)
+drally.z64: N64_ROM_TITLE = "dRally"
+drally.z64: N64_LDFLAGS += --wrap fopen --wrap fclose --wrap exit
+drally.z64: $(BUILD_DIR)/drally.dfs
+
+clean:
+	rm -rf $(BUILD_DIR) drally.z64
+.PHONY: all clean
+-include $(OBJS:.o=.d)

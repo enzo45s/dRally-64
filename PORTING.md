@@ -3,11 +3,28 @@
 ## Stato
 | Verifica | Esito |
 |---|---|
-| Build PC (Linux, gcc e clang) senza multiplayer | compila |
-| 298 oggetti di gioco con mips64-elf-gcc (libdragon) | compilano, **non linkati** |
-| ROM `n64/endian_test` | compila, da provare su N64 |
-| Gioco eseguito con gli asset | **mai provato** |
-| Gioco eseguito su N64 | **non ancora possibile** |
+| Build PC senza multiplayer | compila (gcc, clang); su Mac funziona (prima dello strato N64) |
+| Test endianness su N64 | OK, 0 errori |
+| ROM `drally.z64` | si collega; **mai eseguita** |
+| Audio | muto |
+| Salvataggi e configurazione | solo in RAM, persi allo spegnimento |
+
+## Compilare la ROM
+1. Copiare gli asset (CINEM/ e *.BPA, nomi maiuscoli) in `n64/filesystem/`.
+2. `libdragon make -f Makefile.n64` (oppure `gmake -f Makefile.n64` con `N64_INST`).
+
+## Controller
+| | Menu | Gara |
+|---|---|---|
+| Croce / stick | frecce | sterzo |
+| A | invio | acceleratore |
+| B | indietro | freno |
+| Start | invio | esc |
+| Z / R / L | - | mitra / turbo / mine |
+| C su/giu | scorre la lettera | C giu: clacson |
+| C destra / sinistra | lettera successiva / cancella | - |
+
+Lo strato N64 sta in `n64/platform/` e `n64/compat/`.
 
 ## Comandi
 Riferimento su Mac (serve SDL2, p.es. `brew install sdl2`):
@@ -30,18 +47,13 @@ Controllo compilazione N64 e test endianness:
 - `race___42824h.c`: tolti due `SDL_SwapLE32(D(..))` (doppia inversione).
 - Makefile: multiplayer disattivato, SDL2 trovata con `sdl2-config`.
 
-## Esclusi dal controllo N64 (da scrivere o sostituire)
-`drally_linux_c.c` (video), `system_linux_c.c`, `events.c`, `keyboard.c` (input),
-`draudio.c`, `sound.c`, `sound_api.c`, `sound_thread.c` (audio), rete e multiplayer.
-`SDL_GetTicks` e' solo dichiarata. `n64/compat/SDL2/SDL.h` e' un segnaposto.
-Nota: `sound_api.c` contiene la conversione big-endian di S3M/XM, da riusare.
-
 ## Rischi endianness ancora aperti
 - `python3 n64/endian_audit.py`: 25 cast a puntatore nativo da controllare.
 - Lo script e' euristico: non vede dati raggiunti tramite puntatori.
 - Il codice originale ha gia' molti `SDL_SwapLE*` al caricamento dei file:
   mai aggiungere `D()` su un dato gia' convertito.
 - 31 avvisi `int*`/`uint32_t*` (stessa dimensione) in `n64/check.sh`.
+- Accessi nativi non allineati: su N64 bloccano la console (schermata di errore).
 - Salvataggi e configurazione: da verificare con file creati su PC.
 
 ## Decisioni (benchmark su N64 reale, 8 MB)
@@ -51,7 +63,7 @@ Nota: `sound_api.c` contiene la conversione big-endian di S3M/XM, da riusare.
 
 ## Tappe
 1. Verificare la build di riferimento sul Mac e il test endian sul N64.
-2. `n64/platform`: video, input, tempo, file (DragonFS). Obiettivo: primo link.
+2. ~~`n64/platform`: video, input, tempo, file; primo link.~~ Fatto.
 3. Prima schermata di menu, senza audio.
 4. Una gara; misurare logica e disegno.
 5. Audio. 6. Salvataggi.

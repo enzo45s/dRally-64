@@ -1,0 +1,86 @@
+/* Superfici a 8 bit presentate con l'RDP (CI8 + TLUT). */
+#include <libdragon.h>
+#include <stdlib.h>
+#include <malloc.h>
+#include <SDL2/SDL.h>
+
+struct SDL_Window { int dummy; };
+struct SDL_Renderer { int dummy; };
+struct SDL_Texture { SDL_Surface *s; };
+
+static SDL_Window window; static SDL_Renderer renderer; static SDL_Texture texture;
+static SDL_Surface *pending;
+static int logical_w = 320, logical_h = 240, mode_w, mode_h;
+static uint16_t tlut[256] __attribute__((aligned(16)));
+static uint8_t *bounce; /* copia allineata a 8 byte */
+
+static void set_mode(void){
+    if(mode_w == logical_w && mode_h == logical_h) return;
+    if(mode_w){ rspq_wait(); display_close(); }
+    display_init(logical_w > 320 ? RESOLUTION_640x480 : RESOLUTION_320x240,
+                 DEPTH_16_BPP, 2, GAMMA_NONE, FILTERS_DISABLED);
+    mode_w = logical_w; mode_h = logical_h;
+}
+
+SDL_Surface *SDL_CreateRGBSurfaceWithFormatFrom(void *p,int w,int h,int depth,int pitch,Uint32 fmt){
+    (void)depth; (void)fmt;
+    SDL_Surface *s = calloc(1, sizeof(*s));
+    s->format = calloc(1, sizeof(*s->format));
+    s->format->palette = calloc(1, sizeof(*s->format->palette));
+    s->pixels = p; s->w = w; s->h = h; s->pitch = pitch;
+    return s;
+}
+void SDL_FreeSurface(SDL_Surface *s){ if(s){ free(s->format->palette); free(s->format); free(s); } }
+int SDL_SetPaletteColors(SDL_Palette *p,const SDL_Color *c,int first,int n){
+    for(int i=0;i<n;i++) p->colors[first+i] = c[i];
+    return 0;
+}
+SDL_Window *SDL_CreateWindow(const char *t,int x,int y,int w,int h,Uint32 f){ return &window; }
+SDL_Renderer *SDL_CreateRenderer(SDL_Window *w,int i,Uint32 f){ rdpq_init(); return &renderer; }
+SDL_Texture *SDL_CreateTextureFromSurface(SDL_Renderer *r,SDL_Surface *s){ texture.s = s; return &texture; }
+int SDL_RenderCopy(SDL_Renderer *r,SDL_Texture *t,const void *a,const void *b){ pending = t->s; return 0; }
+int SDL_RenderSetLogicalSize(SDL_Renderer *r,int w,int h){ logical_w = w; logical_h = h; return 0; }
+
+void SDL_RenderPresent(SDL_Renderer *r){
+    SDL_Surface *s = pending;
+    if(!s) return;
+    set_mode();
+
+    void *pixels = s->pixels;
+    if((uintptr_t)pixels & 7){
+        if(!bounce) bounce = memalign(16, 640*480);
+        memcpy(bounce, pixels, s->pitch * s->h);
+        pixels = bounce;
+    }
+    data_cache_hit_writeback(pixels, s->pitch * s->h);
+
+    for(int i=0;i<256;i++){
+        SDL_Color c = s->format->palette->colors[i];
+        tlut[i] = ((c.r>>3)<<11) | ((c.g>>3)<<6) | ((c.b>>3)<<1) | 1;
+    }
+    data_cache_hit_writeback(tlut, sizeof(tlut));
+
+    surface_t src = surface_make(pixels, FMT_CI8, s->w, s->h, s->pitch);
+    surface_t *fb = display_get();
+    rdpq_attach_clear(fb, NULL);
+    rdpq_set_mode_standard();
+    rdpq_mode_tlut(TLUT_RGBA16);
+    rdpq_tex_upload_tlut(tlut, 0, 256);
+    rdpq_tex_blit(&src, (logical_w - s->w)/2, (logical_h - s->h)/2, NULL);
+    rdpq_detach_wait();   /* il gioco riscrive il buffer subito dopo */
+    display_show(fb);
+}
+
+void SDL_DestroyTexture(SDL_Texture *t){}
+void SDL_DestroyRenderer(SDL_Renderer *r){}
+void SDL_DestroyWindow(SDL_Window *w){}
+void SDL_ShowWindow(SDL_Window *w){}
+Uint32 SDL_GetWindowFlags(SDL_Window *w){ return 0; }
+void SDL_SetWindowSize(SDL_Window *w,int a,int b){}
+int SDL_ShowCursor(int t){ return 0; }
+void SDL_DisableScreenSaver(void){}
+int SDL_SetHint(const char *a,const char *b){ return 0; }
+int SDL_SetRenderDrawColor(SDL_Renderer *r,int a,int b,int c,int d){ return 0; }
+int SDL_RenderClear(SDL_Renderer *r){ return 0; }
+
+int dr_in_race(void){ return mode_w == 320; }

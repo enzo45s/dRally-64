@@ -17,3 +17,6 @@ z_regex*
 *_32b.c
 *.z64
 n64/endian_test/build/
+n64/filesystem/*
+!n64/filesystem/CDROM.INI
+build/

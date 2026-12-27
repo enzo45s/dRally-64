@@ -15,10 +15,12 @@
 
 typedef void (*void_cb)(void);
 
-#define S(s, type, offset)     (*(type *)((__POINTER__)(s)+(offset)))
+#define S(s, type, offset)     (((struct __attribute__((packed, may_alias)) { type v; } *)((__POINTER__)(s)+(offset)))->v)
 
 #define B(b)	(*(__BYTE__ *)(b))
-#define P(p)    (*(__POINTER__ *)(p))
+/* puntatori salvati in buffer a byte: possono non essere allineati */
+typedef struct __attribute__((packed, may_alias)) { __POINTER__ v; } dr_ptr;
+#define P(p)    (((dr_ptr *)(p))->v)
 
 #if (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
 #define X(r)	((__WORD__ *)&r)[1]
