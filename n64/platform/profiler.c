@@ -17,6 +17,26 @@ static entry_t func[NFUNC];
 static int nfunc, total, other;
 static char found[30];
 
+/* Chi chiama memcpy/memset (--wrap): byte totali per indirizzo di chiamata. */
+#define NCALL 48
+static struct { uint32_t ra; uint32_t bytes; } call[NCALL];
+void *__real_memcpy(void *d, const void *s, size_t n);
+void *__real_memset(void *d, int c, size_t n);
+static void account(void *ra, size_t n){
+    for(int i=0;i<NCALL;i++){
+        if(!call[i].ra) call[i].ra = (uint32_t)ra;
+        if(call[i].ra == (uint32_t)ra){ call[i].bytes += n; return; }
+    }
+}
+void *__wrap_memcpy(void *d, const void *s, size_t n){
+    if(running) account(__builtin_return_address(0), n);
+    return __real_memcpy(d, s, n);
+}
+void *__wrap_memset(void *d, int c, size_t n){
+    if(running) account(__builtin_return_address(0), n);
+    return __real_memset(d, c, n);
+}
+
 static void tick(int ovfl){
     if(running && count < NSAMP) samples[count++] = C0_EPC();
 }
@@ -47,7 +67,7 @@ static void add(uint32_t pc, int n){
 
 void dr_prof_toggle(void){
     if(running){ running = 0; return; }        /* seconda pressione: annulla */
-    count = 0; running = 1;
+    count = 0; memset(call, 0, sizeof(call)); running = 1;
     if(!timer) timer = new_timer(TICKS_PER_SECOND / HZ, TF_CONTINUOUS, tick);
 }
 int dr_prof_percent(void){ return running ? count * 100 / NSAMP : -1; }
@@ -66,12 +86,24 @@ void dr_prof_frame(rdpq_font_t *font){
     }
     qsort(func, nfunc, sizeof(func[0]), by_count);
 
+    rspq_wait();
     surface_t *fb = display_get();
     rdpq_attach_clear(fb, NULL);
     rdpq_set_mode_standard();
     rdpq_text_printf(NULL, 1, 24, 28, "PROFILO: %d campioni    A = continua", total);
-    for(int i=0; i<nfunc && i<16; i++)
+    for(int i=0; i<nfunc && i<11; i++)
         rdpq_text_printf(NULL, 1, 24, 42 + i*11, "%4.1f%% %s", func[i].n * 100.0f / total, func[i].name);
+    rdpq_text_printf(NULL, 1, 24, 168, "copie/azzeramenti, KB totali:");
+    for(int k=0;k<5;k++){
+        int best = 0;
+        for(int i=1;i<NCALL;i++) if(call[i].bytes > call[best].bytes) best = i;
+        if(!call[best].bytes) break;
+        void *p = (void *)call[best].ra;
+        strcpy(found, "???");
+        backtrace_symbols_cb(&p, 1, 0, name_cb, NULL);
+        rdpq_text_printf(NULL, 1, 24, 179 + k*11, "%6lu %s", (unsigned long)(call[best].bytes/1024), found);
+        call[best].bytes = 0;
+    }
     rdpq_detach_wait();
     display_show(fb);
     while(1){

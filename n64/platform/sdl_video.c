@@ -51,6 +51,7 @@ void SDL_RenderPresent(SDL_Renderer *r){
     if(!s) return;
     set_mode();
     uint64_t t0 = get_ticks();
+    rspq_wait();   /* l'RDP deve aver finito il fotogramma precedente (e la TLUT) */
     if(st.end) st.game += t0 - st.end;
 
     void *pixels = s->pixels;
@@ -90,7 +91,10 @@ void SDL_RenderPresent(SDL_Renderer *r){
         rdpq_text_printf(NULL, 1, 104, 30, "%.1f fps  fpu %u\ngioco %.1f ms\nvideo %.1f\nattesa %.1f",
                          st.fps, dr_fpu_fixes, st.g, st.v, st.w);
     }
-    rdpq_detach_wait();   /* il gioco riscrive il buffer subito dopo */
+    /* In gara il gioco riscrive il buffer solo dopo decine di ms: non si aspetta
+     * l'RDP. Nei menu (640) lo riscrive subito, quindi si aspetta. */
+    if(mode_w == 320) rdpq_detach_show();
+    else { rdpq_detach_wait(); display_show(fb); }
     uint64_t t3 = get_ticks();
     st.wait += t2 - t1; st.video += (t1 - t0) + (t3 - t2); st.end = t3;
     if(++st.n == 30){
@@ -99,7 +103,6 @@ void SDL_RenderPresent(SDL_Renderer *r){
         st.fps = st.start ? 30.0f * TICKS_PER_SECOND / (float)(t3 - st.start) : 0;
         st.start = t3; st.game = st.wait = st.video = 0; st.n = 0;
     }
-    display_show(fb);
     /* dopo display_show: il rapporto usa un altro buffer, che va mostrato dopo */
     if(dr_prof_percent() >= 0){
         unsigned had = dr_frames;
