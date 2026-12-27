@@ -38,7 +38,7 @@ static void boot_screen(void){
         "TR8.BPA","TR9.BPA","CINEM/SANIM.HAF","CINEM/ENDANI.HAF","CINEM/ENDANI0.HAF" };
     console_init(); console_set_render_mode(RENDER_MANUAL);
     console_clear();
-    printf("dRally N64 - diagnostica 5\n\n");
+    printf("dRally N64 - diagnostica 6\n\n");
     int missing = 0;
     for(int i=0;i<17;i++){
         char path[64]; snprintf(path, sizeof(path), "rom:/%s", files[i]);
@@ -61,6 +61,8 @@ int main(void){
     boot_screen();
     static stdio_t out = { .stdout_write = keep_out };
     hook_stdio_calls(&out);
+    /* Come sul PC: divisione per zero e simili danno inf/NaN senza fermare tutto. */
+    C1_WRITE_FCR31(C1_FCR31() & ~(0x1Fu << 7));
     timer_init();
     dr_visible_ms = get_ticks_ms();
     new_timer(TICKS_FROM_MS(1000), TF_CONTINUOUS, watchdog);

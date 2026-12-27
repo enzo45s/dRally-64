@@ -17,17 +17,31 @@ void SDL_Log(const char *fmt, ...){
 int dr_in_race(void);
 enum { P_UP, P_DOWN, P_LEFT, P_RIGHT, P_A, P_B, P_Z, P_R, P_L, P_START,
        P_CUP, P_CDOWN, P_CLEFT, P_CRIGHT, P_COUNT };
-static const SDL_Scancode race_keys[P_COUNT] = {
-    [P_UP] = SDL_SCANCODE_UP, [P_DOWN] = SDL_SCANCODE_DOWN,
-    [P_LEFT] = SDL_SCANCODE_LEFT, [P_RIGHT] = SDL_SCANCODE_RIGHT,
-    [P_A] = SDL_SCANCODE_A,      /* acceleratore */
-    [P_B] = SDL_SCANCODE_Z,      /* freno */
-    [P_Z] = SDL_SCANCODE_LCTRL,  /* mitra */
-    [P_R] = SDL_SCANCODE_LSHIFT, /* turbo */
-    [P_L] = SDL_SCANCODE_LALT,   /* mine */
-    [P_START] = SDL_SCANCODE_ESCAPE,
-    [P_CDOWN] = SDL_SCANCODE_SPACE, /* clacson */
-};
+/* In gara si premono i tasti configurati nel gioco (codici DR). L'ordine e'
+ * quello di kb_control_t: turbo, clacson, sx, dx, freno, mine, gas, mitra. */
+extern const uint32_t ___1a1140h[8];
+extern uint8_t dR_Scancodes[SDL_NUM_SCANCODES];
+enum { K_TURBO, K_HORN, K_LEFT, K_RIGHT, K_BRAKE, K_MINE, K_GAS, K_GUN };
+static SDL_Scancode bound(int k){
+    for(int sc=1; sc<SDL_NUM_SCANCODES; sc++) if(dR_Scancodes[sc] == ___1a1140h[k]) return sc;
+    return SDL_SCANCODE_UNKNOWN;
+}
+static void race_keys(int p, SDL_Scancode out[2]){
+    out[0] = out[1] = SDL_SCANCODE_UNKNOWN;
+    switch(p){
+    case P_UP:    out[0] = SDL_SCANCODE_UP; break;
+    case P_DOWN:  out[0] = SDL_SCANCODE_DOWN; break;
+    case P_LEFT:  out[0] = bound(K_LEFT); break;
+    case P_RIGHT: out[0] = bound(K_RIGHT); break;
+    case P_A:     out[0] = bound(K_GAS); out[1] = SDL_SCANCODE_RETURN; break;
+    case P_B:     out[0] = bound(K_BRAKE); break;
+    case P_Z:     out[0] = bound(K_GUN); break;
+    case P_R:     out[0] = bound(K_TURBO); break;
+    case P_L:     out[0] = bound(K_MINE); break;
+    case P_CDOWN: out[0] = bound(K_HORN); break;
+    case P_START: out[0] = SDL_SCANCODE_ESCAPE; break;
+    }
+}
 static const SDL_Scancode menu_keys[P_COUNT] = {
     [P_UP] = SDL_SCANCODE_UP, [P_DOWN] = SDL_SCANCODE_DOWN,
     [P_LEFT] = SDL_SCANCODE_LEFT, [P_RIGHT] = SDL_SCANCODE_RIGHT,
@@ -45,7 +59,7 @@ static int letter = -1; /* lettera ancora modificabile */
 
 static SDL_Event queue[64];
 static unsigned head, tail, held;
-static SDL_Scancode sent[P_COUNT];
+static SDL_Scancode sent[P_COUNT][2];
 
 static void push(Uint32 type, SDL_Scancode sc){
     if(!sc || tail - head >= 64) return;
@@ -81,13 +95,20 @@ static void poll_pad(void){
     for(int i=0;i<P_COUNT;i++){
         unsigned m = 1u << i;
         if(!((now ^ held) & m)) continue;
-        if(!(now & m)){ push(SDL_KEYUP, sent[i]); sent[i] = 0; continue; }
+        if(!(now & m)){
+            for(int k=0;k<2;k++){ push(SDL_KEYUP, sent[i][k]); sent[i][k] = 0; }
+            continue;
+        }
         if(!race && i == P_CUP) wheel(1);
         else if(!race && i == P_CDOWN) wheel(-1);
         else if(!race && i == P_CRIGHT) letter = -1;
         else if(!race && i == P_CLEFT){ tap(SDL_SCANCODE_BACKSPACE); letter = -1; }
-        else { sent[i] = (race ? race_keys : menu_keys)[i]; push(SDL_KEYDOWN, sent[i]);
-               if(i == P_A || i == P_START) letter = -1; }
+        else {
+            if(race) race_keys(i, sent[i]);
+            else { sent[i][0] = menu_keys[i]; sent[i][1] = 0; }
+            for(int k=0;k<2;k++) push(SDL_KEYDOWN, sent[i][k]);
+            if(i == P_A || i == P_START) letter = -1;
+        }
     }
     held = now;
 }
