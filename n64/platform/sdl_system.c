@@ -100,6 +100,7 @@ static void poll_pad(void){
             continue;
         }
         if(race && i == P_CUP){ extern int dr_show_stats; dr_show_stats ^= 1; }
+        else if(race && i == P_CLEFT){ extern void dr_prof_toggle(void); dr_prof_toggle(); }
         else if(!race && i == P_CUP) wheel(1);
         else if(!race && i == P_CDOWN) wheel(-1);
         else if(!race && i == P_CRIGHT) letter = -1;

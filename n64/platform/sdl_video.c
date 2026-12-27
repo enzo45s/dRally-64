@@ -17,7 +17,9 @@ static uint8_t *bounce; /* copia allineata a 8 byte */
 static void set_mode(void){
     if(mode_w == logical_w && mode_h == logical_h) return;
     if(mode_w){ rspq_wait(); display_close(); }
-    display_init(logical_w > 320 ? RESOLUTION_640x480 : RESOLUTION_320x240,
+    resolution_t res = logical_w > 320 ? RESOLUTION_640x480 : RESOLUTION_320x240;
+    res.overscan_margin = VI_CRT_MARGIN;   /* bordo nascosto dei TV CRT */
+    display_init(res,
                  DEPTH_16_BPP, logical_w > 320 ? 2 : 3, GAMMA_NONE, FILTERS_DISABLED);
     mode_w = logical_w; mode_h = logical_h;
 }
@@ -43,6 +45,7 @@ int SDL_RenderSetLogicalSize(SDL_Renderer *r,int w,int h){ logical_w = w; logica
 
 /* Riquadro di misura (C su in gara): medie su 30 fotogrammi, in millisecondi. */
 int dr_show_stats;
+int dr_prof_percent(void); void dr_prof_frame(rdpq_font_t *font);
 static struct { uint64_t start, end, game, wait, video; int n; float fps, g, w, v; } st;
 
 void SDL_RenderPresent(SDL_Renderer *r){
@@ -78,10 +81,14 @@ void SDL_RenderPresent(SDL_Renderer *r){
     rdpq_mode_tlut(TLUT_RGBA16);
     rdpq_tex_upload_tlut(tlut, 0, 256);
     rdpq_tex_blit(&src, (logical_w - s->w)/2, (logical_h - s->h)/2, NULL);
+    static rdpq_font_t *font;
+    int profiling = dr_prof_percent();
+    if((dr_show_stats || profiling >= 0) && !font){
+        font = rdpq_font_load_builtin(FONT_BUILTIN_DEBUG_MONO); rdpq_text_register_font(1, font);
+    }
+    if(profiling >= 0) rdpq_text_printf(NULL, 1, 104, 210, "profilo %d%%", profiling);
     if(dr_show_stats && mode_w == 320){
         extern volatile unsigned dr_fpu_fixes;
-        static rdpq_font_t *font;
-        if(!font){ font = rdpq_font_load_builtin(FONT_BUILTIN_DEBUG_MONO); rdpq_text_register_font(1, font); }
         rdpq_text_printf(NULL, 1, 104, 30, "%.1f fps  fpu %u\ngioco %.1f ms\nvideo %.1f\nattesa %.1f",
                          st.fps, dr_fpu_fixes, st.g, st.v, st.w);
     }
@@ -95,6 +102,12 @@ void SDL_RenderPresent(SDL_Renderer *r){
         st.start = t3; st.game = st.wait = st.video = 0; st.n = 0;
     }
     display_show(fb);
+    /* dopo display_show: il rapporto usa un altro buffer, che va mostrato dopo */
+    if(dr_prof_percent() >= 0){
+        unsigned had = dr_frames;
+        dr_prof_frame(font);
+        if(dr_prof_percent() < 0 && had == dr_frames){ st.end = 0; st.start = 0; st.n = 0; st.game = st.wait = st.video = 0; }
+    }
 }
 
 void SDL_DestroyTexture(SDL_Texture *t){}
