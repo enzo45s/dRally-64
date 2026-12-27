@@ -17,9 +17,7 @@ static uint8_t *bounce; /* copia allineata a 8 byte */
 static void set_mode(void){
     if(mode_w == logical_w && mode_h == logical_h) return;
     if(mode_w){ rspq_wait(); display_close(); }
-    resolution_t res = logical_w > 320 ? RESOLUTION_640x480 : RESOLUTION_320x240;
-    res.overscan_margin = VI_CRT_MARGIN;   /* bordo nascosto dei TV CRT */
-    display_init(res,
+    display_init(logical_w > 320 ? RESOLUTION_640x480 : RESOLUTION_320x240,
                  DEPTH_16_BPP, logical_w > 320 ? 2 : 3, GAMMA_NONE, FILTERS_DISABLED);
     mode_w = logical_w; mode_h = logical_h;
 }

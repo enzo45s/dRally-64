@@ -101,7 +101,12 @@ void __VRETRACE_WAIT_IF_INACTIVE(void){
 
 	VRetraceTicks = SDL_GetTicks();
 	VRetraceTicks %= FrameMs;
+#if defined(DR_NO_RETRACE_WAIT)
+	/* N64: il video e' gia' sincronizzato, questa attesa e' tempo perso */
+	if(0){
+#else
 	if(VRetraceTicks > (FrameMs - 3)){
+#endif
 		
 		SDL_Delay(FrameMs - VRetraceTicks);
 	}
