@@ -69,9 +69,9 @@ void dr_prof_frame(rdpq_font_t *font){
     surface_t *fb = display_get();
     rdpq_attach_clear(fb, NULL);
     rdpq_set_mode_standard();
-    rdpq_text_printf(NULL, 1, 8, 16, "PROFILO: %d campioni    A = continua", total);
-    for(int i=0; i<nfunc && i<17; i++)
-        rdpq_text_printf(NULL, 1, 8, 32 + i*11, "%4.1f%% %s", func[i].n * 100.0f / total, func[i].name);
+    rdpq_text_printf(NULL, 1, 24, 28, "PROFILO: %d campioni    A = continua", total);
+    for(int i=0; i<nfunc && i<16; i++)
+        rdpq_text_printf(NULL, 1, 24, 42 + i*11, "%4.1f%% %s", func[i].n * 100.0f / total, func[i].name);
     rdpq_detach_wait();
     display_show(fb);
     while(1){

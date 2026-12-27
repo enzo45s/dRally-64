@@ -63,8 +63,13 @@ unsigned int __GET_FRAME_COUNTER(void){
 
 	NewTicks = SDL_GetTicks()-Ticks;	
 	
+#if defined(DR_NO_RETRACE_WAIT)
+	/* N64: niente pausa di cortesia, la logica di gara chiama spesso qui */
+	if(NewTicks >= FrameMs){
+#else
 	if(NewTicks < (FrameMs-3)) SDL_Delay(1);
 	else if(NewTicks >= FrameMs){
+#endif
 
 		Ticks = SDL_GetTicks();
 
