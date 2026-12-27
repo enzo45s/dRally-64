@@ -6,6 +6,32 @@
 
 int drally_main(int argc, char *argv[]);
 
+#include "fpu_fix.h"
+volatile unsigned dr_fpu_fixes;   /* quante istruzioni sono state corrette */
+static exception_handler_t next_handler;
+
+/* Vedi fpu_fix.h. Le eccezioni in un delay slot restano errori visibili. */
+static void fpu_handler(exception_t *e){
+    if(e->code == EXCEPTION_CODE_FLOATING_POINT && !(e->regs->cr & 0x80000000u)){
+        uint64_t fpr[32], out;
+        memcpy(fpr, e->regs->fpr, sizeof(fpr));
+        int fd = fx_emulate(*(const uint32_t *)e->regs->epc, fpr, &out);
+        if(fd >= 0){
+            /* libdragon ripristina dal frame solo f0-f19: gli altri vanno scritti subito */
+#define HW(n) case n: __asm__ volatile("ldc1 $f" #n ", %0" :: "m"(out)); break;
+            switch(fd){
+            HW(20) HW(21) HW(22) HW(23) HW(24) HW(25) HW(26) HW(27) HW(28) HW(29) HW(30) HW(31)
+            default: e->regs->fpr[fd] = out;
+            }
+            e->regs->fc31 &= ~(0x3Fu << 12);   /* azzera la causa, o scatta di nuovo */
+            e->regs->epc += 4;
+            dr_fpu_fixes++;
+            return;
+        }
+    }
+    next_handler(e);
+}
+
 /* Diagnostica: ultimi messaggi, contatori e guardiano dello schermo nero. */
 static char last[1600]; static int used;
 volatile unsigned dr_frames, dr_polls;
@@ -38,7 +64,7 @@ static void boot_screen(void){
         "TR8.BPA","TR9.BPA","CINEM/SANIM.HAF","CINEM/ENDANI.HAF","CINEM/ENDANI0.HAF" };
     console_init(); console_set_render_mode(RENDER_MANUAL);
     console_clear();
-    printf("dRally N64 - diagnostica 6\n\n");
+    printf("dRally N64 - diagnostica 7\n\n");
     int missing = 0;
     for(int i=0;i<17;i++){
         char path[64]; snprintf(path, sizeof(path), "rom:/%s", files[i]);
@@ -63,6 +89,7 @@ int main(void){
     hook_stdio_calls(&out);
     /* Come sul PC: divisione per zero e simili danno inf/NaN senza fermare tutto. */
     C1_WRITE_FCR31(C1_FCR31() & ~(0x1Fu << 7));
+    next_handler = register_exception_handler(fpu_handler);
     timer_init();
     dr_visible_ms = get_ticks_ms();
     new_timer(TICKS_FROM_MS(1000), TF_CONTINUOUS, watchdog);

@@ -18,7 +18,7 @@ static void set_mode(void){
     if(mode_w == logical_w && mode_h == logical_h) return;
     if(mode_w){ rspq_wait(); display_close(); }
     display_init(logical_w > 320 ? RESOLUTION_640x480 : RESOLUTION_320x240,
-                 DEPTH_16_BPP, 2, GAMMA_NONE, FILTERS_DISABLED);
+                 DEPTH_16_BPP, logical_w > 320 ? 2 : 3, GAMMA_NONE, FILTERS_DISABLED);
     mode_w = logical_w; mode_h = logical_h;
 }
 
@@ -41,10 +41,16 @@ SDL_Texture *SDL_CreateTextureFromSurface(SDL_Renderer *r,SDL_Surface *s){ textu
 int SDL_RenderCopy(SDL_Renderer *r,SDL_Texture *t,const void *a,const void *b){ pending = t->s; return 0; }
 int SDL_RenderSetLogicalSize(SDL_Renderer *r,int w,int h){ logical_w = w; logical_h = h; return 0; }
 
+/* Riquadro di misura (C su in gara): medie su 30 fotogrammi, in millisecondi. */
+int dr_show_stats;
+static struct { uint64_t start, end, game, wait, video; int n; float fps, g, w, v; } st;
+
 void SDL_RenderPresent(SDL_Renderer *r){
     SDL_Surface *s = pending;
     if(!s) return;
     set_mode();
+    uint64_t t0 = get_ticks();
+    if(st.end) st.game += t0 - st.end;
 
     void *pixels = s->pixels;
     if((uintptr_t)pixels & 7){
@@ -64,13 +70,30 @@ void SDL_RenderPresent(SDL_Renderer *r){
     for(int i=0;i<256;i++) if(tlut[i] != 1){ dr_visible_ms = get_ticks_ms(); break; }
 
     surface_t src = surface_make(pixels, FMT_CI8, s->w, s->h, s->pitch);
+    uint64_t t1 = get_ticks();
     surface_t *fb = display_get();
+    uint64_t t2 = get_ticks();
     rdpq_attach_clear(fb, NULL);
     rdpq_set_mode_standard();
     rdpq_mode_tlut(TLUT_RGBA16);
     rdpq_tex_upload_tlut(tlut, 0, 256);
     rdpq_tex_blit(&src, (logical_w - s->w)/2, (logical_h - s->h)/2, NULL);
+    if(dr_show_stats && mode_w == 320){
+        extern volatile unsigned dr_fpu_fixes;
+        static rdpq_font_t *font;
+        if(!font){ font = rdpq_font_load_builtin(FONT_BUILTIN_DEBUG_MONO); rdpq_text_register_font(1, font); }
+        rdpq_text_printf(NULL, 1, 104, 30, "%.1f fps  fpu %u\ngioco %.1f ms\nvideo %.1f\nattesa %.1f",
+                         st.fps, dr_fpu_fixes, st.g, st.v, st.w);
+    }
     rdpq_detach_wait();   /* il gioco riscrive il buffer subito dopo */
+    uint64_t t3 = get_ticks();
+    st.wait += t2 - t1; st.video += (t1 - t0) + (t3 - t2); st.end = t3;
+    if(++st.n == 30){
+        float k = 1000.0f / TICKS_PER_SECOND / 30;
+        st.g = st.game*k; st.w = st.wait*k; st.v = st.video*k;
+        st.fps = st.start ? 30.0f * TICKS_PER_SECOND / (float)(t3 - st.start) : 0;
+        st.start = t3; st.game = st.wait = st.video = 0; st.n = 0;
+    }
     display_show(fb);
 }
 

@@ -99,7 +99,8 @@ static void poll_pad(void){
             for(int k=0;k<2;k++){ push(SDL_KEYUP, sent[i][k]); sent[i][k] = 0; }
             continue;
         }
-        if(!race && i == P_CUP) wheel(1);
+        if(race && i == P_CUP){ extern int dr_show_stats; dr_show_stats ^= 1; }
+        else if(!race && i == P_CUP) wheel(1);
         else if(!race && i == P_CDOWN) wheel(-1);
         else if(!race && i == P_CRIGHT) letter = -1;
         else if(!race && i == P_CLEFT){ tap(SDL_SCANCODE_BACKSPACE); letter = -1; }
