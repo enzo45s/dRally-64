@@ -12,9 +12,6 @@ N64_CFLAGS := $(filter-out -Werror,$(N64_CFLAGS)) -In64/compat -DDR_LETTERBOX -D
               -Wno-incompatible-pointer-types
 $(BUILD_DIR)/drally.o: N64_CFLAGS += -Dmain=drally_main
 
-# tabella completa: serve al profiler per dare un nome a ogni indirizzo
-N64_SYM = $(N64_BINDIR)/n64sym --all
-
 all: drally.z64
 $(BUILD_DIR)/drally.dfs: $(ASSETS)
 $(BUILD_DIR)/drally.dfs: N64_MKDFS_ROOT := n64/filesystem

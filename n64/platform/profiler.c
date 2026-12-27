@@ -32,9 +32,14 @@ static void name_cb(void *arg, backtrace_frame_t *f){
     snprintf(found, sizeof(found), "%s", f->func);
 }
 static void add(uint32_t pc, int n){
-    void *p = (void *)pc;
-    strcpy(found, "?");
-    backtrace_symbols_cb(&p, 1, 0, name_cb, NULL);
+    /* La tabella contiene solo chiamate e istruzioni che possono dare errore:
+     * si avanza fino alla prima nota, di norma nella stessa funzione. */
+    for(int k=0; k<64; k++){
+        void *p = (void *)(pc + 4*k);
+        strcpy(found, "???");
+        backtrace_symbols_cb(&p, 1, 0, name_cb, NULL);
+        if(strcmp(found, "???")) break;
+    }
     for(int i=0;i<nfunc;i++) if(!strcmp(func[i].name, found)){ func[i].n += n; return; }
     if(nfunc == NFUNC){ other += n; return; }
     strcpy(func[nfunc].name, found); func[nfunc++].n = n;
