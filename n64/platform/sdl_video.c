@@ -59,6 +59,9 @@ void SDL_RenderPresent(SDL_Renderer *r){
         tlut[i] = ((c.r>>3)<<11) | ((c.g>>3)<<6) | ((c.b>>3)<<1) | 1;
     }
     data_cache_hit_writeback(tlut, sizeof(tlut));
+    extern volatile unsigned dr_frames; extern volatile uint64_t dr_visible_ms;
+    dr_frames++;
+    for(int i=0;i<256;i++) if(tlut[i] != 1){ dr_visible_ms = get_ticks_ms(); break; }
 
     surface_t src = surface_make(pixels, FMT_CI8, s->w, s->h, s->pitch);
     surface_t *fb = display_get();

@@ -71,3 +71,6 @@ Controllo compilazione N64 e test endianness:
 ## Licenza
 dRally e' MIT, ma deriva dal reverse engineering di Death Rally: non pubblicare
 ROM o asset, e chiarire i diritti prima di pubblicare i sorgenti.
+
+## Diagnostica
+Schermata iniziale con controllo file (A per partire). Dopo 30 s di schermo nero, o con L+R+Z, compare la schermata di errore con gli ultimi passi. Conservare build/drally.elf.

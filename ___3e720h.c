@@ -48,21 +48,29 @@ void ___3e720h(void){
     __DWORD__   ebx;
 #endif // DR_MULTIPLAYER
 	
+	printf("passo ___3e3cch\n");
 	___3e3cch();		// read CDROM.INI
+	printf("passo ___3e164h\n");
 	___3e164h();		// "check" available memory
+	printf("passo ___3e1c4h\n");
 	___3e1c4h();		// check assets
 	___199fa0h = 0;
 	memset(___1a202fh, 0, 0x13);
 	___1a2148h = 0;
+	printf("passo ___2415ch\n");
 	___2415ch();
+	printf("passo CONFIG_READ\n");
 	CONFIG_READ();
     dRally_Sound_init(CONFIG_SOUND_TYPE||!(CONFIG_SOUND_IRQ||CONFIG_SOUND_DMA||CONFIG_SOUND_ADDR)); 
 	___2432c8h = &___3aaf8h;
 	___1a1f3ch_counter++;
+	printf("passo CONFIG_WRITE\n");
 	CONFIG_WRITE();
 	printf("\nLoading music & effects, please wait...\n");
+	printf("passo ___3d908h\n");
 	___3d908h();	// play intro
 
+	printf("passo menu_main\n");
 	menu_main();
 
 #if defined(DR_MULTIPLAYER)
@@ -88,11 +96,17 @@ void ___3e720h(void){
 	}
 #endif
 
+	printf("passo ___3d79ch\n");
 	___3d79ch();
+	printf("passo CONFIG_WRITE\n");
 	CONFIG_WRITE();
+	printf("passo ___12200h\n");
 	___12200h();
+	printf("passo ___12a54h\n");
 	___12a54h();
+	printf("passo ___24ec0h\n");
 	___24ec0h();
+	printf("passo ___2fc50h\n");
 	___2fc50h();
 	
     dRally_Sound_release(); 
