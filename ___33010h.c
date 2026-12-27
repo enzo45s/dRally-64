@@ -182,10 +182,10 @@ void ___33010h_cdecl(int NumCars){
 
 	s_6c = (racer_t *)___1a01e0h;
 	memcpy(esp, ___106cbh, 4*19);
-	memcpy(esp+0x88, ___10718h, 0x10);
-	memcpy(esp+0xa8, ___10728h, 0x10);
+	for(n = 0; n < 4; n++) D(esp+0x88+4*n) = ___10718h[n];	/* riletti con D(): little-endian */
+	for(n = 0; n < 4; n++) D(esp+0xa8+4*n) = ___10728h[n];	/* riletti con D(): little-endian */
 	D(___196a74h) = 0;
-	memcpy(esp+0xb8, ___10738h, 0x10);
+	for(n = 0; n < 4; n++) D(esp+0xb8+4*n) = ___10738h[n];	/* riletti con D(): little-endian */
 	memcpy(___1a10e4h__VESA101h_DefaultScreenBufferA, ___1a112ch__VESA101_ACTIVESCREEN_PTR, 0x4b000);
 	___1a112ch__VESA101_ACTIVESCREEN_PTR = ___1a10e4h__VESA101h_DefaultScreenBufferA;
 	memcpy(___1a10e4h__VESA101h_DefaultScreenBufferA, ___1a1138h__VESA101_BACKGROUND, 0x4b000);

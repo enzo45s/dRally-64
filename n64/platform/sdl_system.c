@@ -92,16 +92,17 @@ static void poll_pad(void){
     held = now;
 }
 
-/* Il gioco tiene solo l'ultimo tasto premuto: distanzia le pressioni. */
+/* Il gioco tiene solo l'ultimo tasto, e il rilascio lo azzera: dopo una
+ * pressione, l'evento seguente (anche il rilascio) aspetta 40 ms. */
 int SDL_PollEvent(SDL_Event *e){
     static Uint32 last_down;
+    static int after_down;
     if(head == tail) poll_pad();
     if(head == tail) return 0;
-    if(queue[head % 64].type == SDL_KEYDOWN){
-        if(SDL_GetTicks() - last_down < 40) return 0;
-        last_down = SDL_GetTicks();
-    }
+    if(after_down && SDL_GetTicks() - last_down < 40) return 0;
     *e = queue[head++ % 64];
+    after_down = e->type == SDL_KEYDOWN;
+    if(after_down) last_down = SDL_GetTicks();
     return 1;
 }
 
