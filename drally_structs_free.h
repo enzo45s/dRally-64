@@ -4,7 +4,7 @@
 #include "drally.h"
 
 #pragma pack(push,1)
-typedef struct struct_35e_s {
+typedef struct DR_LE struct_35e_s {
     __DWORD__   __0;                // +000
     __DWORD__   __4;                // +004
     __DWORD__   __8;                // +008
@@ -110,7 +110,7 @@ typedef struct struct_35e_s {
     __DWORD__   __35a;              // +35a
 } struct_35e_t;
 
-typedef struct struct_94_s {
+typedef struct DR_LE struct_94_s {
     __DWORD__   __0;                // +00
     float       __4;                // +04
     __BYTE__    __8[8];             // +08
@@ -136,7 +136,7 @@ typedef struct struct_94_s {
     __DWORD__   __84[4];            // +84
 } struct_94_t;
 
-typedef struct struct_54_s {
+typedef struct DR_LE struct_54_s {
     __BYTE__    __0[0xc];           // +00
     __DWORD__   __c;                // +0c
     __DWORD__   __10;               // +10
@@ -167,7 +167,7 @@ typedef img40x40 car_spins_t[96];
 
 typedef char char40[40];
 typedef char char12[12];
-typedef struct cardata_s {
+typedef struct DR_LE cardata_s {
     char12      		name;                           // +000
     __DWORD__   		price;                          // +00C
     char40      		txt_info[6];                    // +010

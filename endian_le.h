@@ -13,6 +13,8 @@
 typedef struct DR_LE { uint16_t v; } dr_le16;
 typedef struct DR_LE { uint32_t v; } dr_le32;
 typedef struct DR_LE { uint64_t v; } dr_le64;
+typedef struct DR_LE { float v; } dr_lef32;
+typedef struct DR_LE { double v; } dr_lef64;
 #define W(p) (((dr_le16 *)(p))->v)
 #define D(p) (((dr_le32 *)(p))->v)
 #define Q(p) (((dr_le64 *)(p))->v)

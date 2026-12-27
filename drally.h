@@ -83,8 +83,8 @@ void ___imul32(__POINTER__ eax, __POINTER__ edx, int mp);
 typedef double  m64fp;
 typedef float   m32fp;
 
-#define F32(f)  (*(m32fp *)(f))
-#define F64(f)  (*(m64fp *)(f))
+#define F32(f)  (((dr_lef32 *)(f))->v)
+#define F64(f)  (((dr_lef64 *)(f))->v)
 
 #define ST(n)       (*fpu_st(n))
 #define FPUSH(d)    fpu_push((double)(d))

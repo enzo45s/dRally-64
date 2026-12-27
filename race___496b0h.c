@@ -2,9 +2,9 @@
 #include "drally_structs_free.h"
 
 #pragma pack(1)
-typedef union struct_120_s {
+typedef union DR_LE struct_120_s {
 	__BYTE__ 	raw[0x120];
-	struct {
+	struct DR_LE {
 		__DWORD__	x;					// +000
 		__DWORD__	y;					// +004
 		__DWORD__	type;				// +008

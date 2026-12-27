@@ -1,9 +1,9 @@
 #include "drally.h"
 
 #pragma pack(1)
-typedef union struct_94_s {
+typedef union DR_LE struct_94_s {
 	__BYTE__ 	raw[0x94];
-	struct {
+	struct DR_LE {
 		__DWORD__	car;		// +00
 		float		__04;		// +04
 		float		__08;		// +08
@@ -42,9 +42,9 @@ typedef union struct_94_s {
 	};
 } struct_94_t;
 
-typedef union struct_54_s {
+typedef union DR_LE struct_54_s {
 	__BYTE__ 	raw[0x54];
-	struct {
+	struct DR_LE {
 		char		name[12];	// +00
 		__DWORD__	__0C;		// +0C
 		__DWORD__	__10;		// +10
