@@ -239,6 +239,9 @@ void dRally_Sound_release(void){
 			Sound.msx.data = 0;
 		}
 
+#if defined(DR_CONSOLE)
+		if(Sound.sfx.data) dRMemory_free(Sound.sfx.data);	/* i campioni stanno li' */
+#endif
 		if(Sound.sfx.data) Sound.sfx.data = 0;
 
 		if(SampleLib.data_alloc){
@@ -257,6 +260,10 @@ void dRally_Sound_release(void){
 
 void ___58b20h(unsigned int err_n, ...);
 void ___42944h(const char *err);
+#if defined(DR_CONSOLE)
+long bpa_entry_offset(BPA * bpa);
+void *dr_s3m_load(unsigned int off, unsigned int total, int *size);
+#endif
 __BYTE__ * S3M_getHeaderOrderList(s3m_t * s3m);
 
 void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, const char * sfx_f, __DWORD__ num_ch){
@@ -273,13 +280,6 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 
 	bpa = bpa_open("MUSICS.BPA");
 
-#if defined(DR_CONSOLE)
-	/* N64: per ora solo gli effetti, la musica non viene caricata */
-	(void)msx_f;
-	musics_s3m = (s3m_t *)0;
-	size_s3m = 0;
-	if(0){
-#endif
 	bpa_search(bpa, msx_f);
 	if((size_s3m = bpa_entry_size(bpa)) == 0){
         
@@ -291,10 +291,15 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 		bpa_close(bpa);
         ___42944h(err);
     }
+#if defined(DR_CONSOLE)
+	/* N64: in RAM solo lo spartito, i campioni restano in ROM */
+	else if((musics_s3m = (s3m_t *)dr_s3m_load(bpa_entry_offset(bpa), size_s3m, &size_s3m)) != (s3m_t *)0){
+#else
 	else if((musics_s3m = (s3m_t *)dRMemory_alloc(size_s3m)) != (s3m_t *)0){
 	
 		bpa_read(bpa, (__POINTER__)musics_s3m);
 		dREncryption_decodeCMF((__POINTER__)musics_s3m, size_s3m);
+#endif
 		musics_s3m->orderCount = SDL_SwapLE16(musics_s3m->orderCount);
 		musics_s3m->instrumentCount = SDL_SwapLE16(musics_s3m->instrumentCount);
 		musics_s3m->patternPtrCount = SDL_SwapLE16(musics_s3m->patternPtrCount);
@@ -321,10 +326,6 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 			pcm->c2spd = SDL_SwapLE32(pcm->c2spd);
 		}
 	}
-
-#if defined(DR_CONSOLE)
-	}
-#endif
 
 	bpa_search(bpa, sfx_f);
 	if((size_xm = bpa_entry_size(bpa)) == 0){

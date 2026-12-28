@@ -132,7 +132,12 @@ void dRAudio_load(s3m_t * musics_s3m, __DWORD__ size_s3m, xm_t * effects_xm, __D
         Sound.sfx.channels  = effects_xm->channels;
     }
 
+#if defined(DR_CONSOLE)
+	/* i campioni non vengono copiati: niente blocco dati */
+	SampleLib_init(16, Sound.msx.samples+Sound.sfx.samples, SAMPLELIB_NEW);
+#else
 	SampleLib_init(Sound.msx.size+Sound.sfx.size, Sound.msx.samples+Sound.sfx.samples, SAMPLELIB_NEW);
+#endif
 
 	if(Sound.msx.type == SCREAM_TRACKER_3) ___716fch(&Sound.msx);
 	SampleLib.n_msx_samples = SampleLib.n_samples;
@@ -144,7 +149,9 @@ void dRAudio_load(s3m_t * musics_s3m, __DWORD__ size_s3m, xm_t * effects_xm, __D
 	Sound.channels = Sound.msx.channels+Sound.sfx.channels;
 	dRMemory_resize(SampleLib.data_alloc, SampleLib.write_p - SampleLib.data_alloc);
 	
+#if !defined(DR_CONSOLE)
 	if(Sound.sfx.data) dRMemory_free(Sound.sfx.data);
+#endif
 
 	___67bbch();
 	SOUND_LOADED = 1;

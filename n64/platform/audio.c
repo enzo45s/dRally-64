@@ -1,7 +1,8 @@
 /* Effetti sonori: il gioco tiene lo stato dei suoi canali (campione, tono,
  * volume, posizione stereo) e qui lo si gira al mixer di libdragon, che missa
  * sull'RSP. Il mixer software originale (sound_cb.c) non viene eseguito.
- * La musica (S3M) non c'e' ancora. */
+ * La musica usa il sequencer originale (sound_thread*.c), chiamato a tempo dal
+ * mixer; i suoi campioni arrivano dalla ROM (musrom.c). */
 #include <libdragon.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,16 +21,23 @@ typedef struct __attribute__((packed)) { int type, channels, samples; uint8_t *d
 typedef struct __attribute__((packed)) { int channels; sound_mod_t msx, sfx; } sound_t;
 extern samplelib_t SampleLib;
 extern sound_t Sound;
-extern uint8_t SOUND_PLAYING;
+extern uint8_t SOUND_PLAYING, SOUND_LOADED;
+extern void (*AUDIO_DATA_CB)(void);            /* un passo del sequencer */
+extern double s3m_TickDuration_s;
+int dr_mus_count(void);
+void dr_mus_info(int i, int *len, int *loop);
+void dr_mus_fetch(int i, int pos, int8_t *dst, int n);
 extern uint16_t ___688d0h_sample_id[32];
 extern uint32_t ___68910h_offset[32], ___68990h[32], ___68a10h[32], ___68a90h[32], ___68bb0h[32];
 
 #define OUT_HZ   22050      /* la frequenza per cui sono calcolati i toni */
-#define NCH      16
+#define NCH      32          /* fino a 16 di musica + 14 di effetti */
 #define MAX_HZ   96000.0f
 
 /* I campioni restano dove li ha messi il gioco: niente seconda copia in RAM. */
-typedef struct { waveform_t wave; const uint8_t *pcm; int len; char name[12]; } sfx_t;
+/* mus >= 0: strumento della musica, letto dalla ROM (i corti stanno in RAM) */
+typedef struct { waveform_t wave; const uint8_t *pcm; int8_t *ram; int len, mus; char name[12]; } sfx_t;
+#define CORTO 2048
 static sfx_t *sfx;
 static int nsfx, open_;
 unsigned dr_audio_vuoti, dr_audio_pausa_ms;   /* diagnostica: coda vuota, pausa massima */
@@ -37,6 +45,15 @@ unsigned dr_audio_vuoti, dr_audio_pausa_ms;   /* diagnostica: coda vuota, pausa 
 static void wave_read(void *ctx, samplebuffer_t *sbuf, int wpos, int wlen, bool seeking){
     sfx_t *s = ctx;
     int8_t *dst = samplebuffer_append(sbuf, wlen);
+    if(s->mus >= 0){
+        int n = s->wave.len - wpos;
+        if(n > wlen) n = wlen;
+        if(n < 0) n = 0;
+        if(s->ram) memcpy(dst, s->ram + wpos, n);
+        else if(n) dr_mus_fetch(s->mus, wpos, dst, n);
+        memset(dst + n, 0, wlen - n);
+        return;
+    }
     for(int k=0;k<wlen;k++){
         int i = wpos + k;
         if(i >= s->wave.len){ dst[k] = 0; continue; }
@@ -45,11 +62,43 @@ static void wave_read(void *ctx, samplebuffer_t *sbuf, int wpos, int wlen, bool 
     }
 }
 
+/* lettura dalla ROM di un pezzo di MUSICS.BPA */
+void dr_rom_read(uint32_t off, void *dst, int n){
+    static uint32_t base;
+    static uint8_t tmp[1040] __attribute__((aligned(16)));
+    uint8_t *out = dst;
+    if(!base) base = dfs_rom_addr("MUSICS.BPA");
+    while(n > 0){
+        int c = n > 1024 ? 1024 : n, skew = (base + off) & 1;
+        data_cache_hit_writeback_invalidate(tmp, sizeof(tmp));
+        dma_read(tmp, base + off - skew, (c + skew + 1) & ~1);
+        memcpy(out, tmp + skew, c);
+        out += c; off += c; n -= c;
+    }
+}
+
+static void apply(void);
+
+/* evento del mixer: il sequencer avanza al campione esatto */
+static int tick(void *ctx){
+    if(SOUND_PLAYING && SOUND_LOADED && Sound.msx.data && sfx){
+        AUDIO_DATA_CB();
+        apply();
+        static double acc;              /* i decimali si accumulano, come nell'originale */
+        acc += audio_get_frequency() * s3m_TickDuration_s;
+        int d = (int)acc;
+        acc -= d;
+        return d > 64 ? d : 64;
+    }
+    return audio_get_frequency() / 50;
+}
+
 void dr_audio_open(void){
     if(open_) return;
     audio_init(OUT_HZ, AUDIO_INIT_LATENCY_MS(120));
     mixer_init(NCH);
     for(int i=0;i<NCH;i++) mixer_ch_set_limits(i, 8, MAX_HZ, 0);
+    mixer_add_event(0, tick, NULL);
     open_ = 1;
 }
 
@@ -57,6 +106,7 @@ void dr_audio_unload(void){
     if(!open_ || !sfx) return;
     for(int i=0;i<NCH;i++) mixer_ch_stop(i);
     rspq_wait();                        /* l'RSP non deve piu' leggere i buffer */
+    for(int i=0;i<nsfx;i++) free(sfx[i].ram);
     free(sfx); sfx = NULL; nsfx = 0;
 }
 
@@ -73,10 +123,21 @@ void dr_audio_load(void){
         int len = d->end_p - d->start_p + (mode ? 0 : 1);
         int loop = mode ? d->loopend_p - d->loopstart_p : 0;
         if(len <= 0 || loop < 0 || loop > len){ len = 1; loop = 0; mode = 0; }
+        int mus = i < dr_mus_count() ? i : -1;
+        if(mus >= 0){                       /* strumento della musica */
+            dr_mus_info(mus, &len, &loop);
+            mode = loop ? 1 : 0;
+        }
         int extra = mode >= 2 ? loop : 0;
         sfx_t *s = &sfx[i];
         s->pcm = d->start_p;
         s->len = len;
+        s->mus = mus;
+        if(mus >= 0 && len <= 0){ s->mus = -1; s->len = len = 1; }   /* strumento vuoto */
+        else if(mus >= 0 && len <= CORTO){
+            s->ram = malloc(len);
+            dr_mus_fetch(mus, 0, s->ram, len);
+        }
         snprintf(s->name, sizeof(s->name), "sfx%d", i);
         s->wave.name = s->name;
         s->wave.bits = 8;
@@ -122,9 +183,8 @@ static void feed(void){
     mixer_try_play();
 }
 
-/* Da chiamare spesso: allinea il mixer allo stato del gioco e produce audio. */
-void dr_audio_update(void){
-    if(!open_) return;
+/* allinea il mixer allo stato dei canali del gioco */
+static void apply(void){
     int n = Sound.channels; if(n > NCH) n = NCH;
     for(int ch=0; ch<NCH; ch++){
         int id = ___688d0h_sample_id[ch];
@@ -152,5 +212,11 @@ void dr_audio_update(void){
         set_volume(ch);
         if(hz < 1) mixer_ch_set_vol(ch, 0, 0);
     }
+}
+
+/* Da chiamare spesso: applica i comandi del gioco e produce audio. */
+void dr_audio_update(void){
+    if(!open_) return;
+    apply();
     feed();
 }

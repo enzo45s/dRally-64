@@ -270,6 +270,17 @@ void SampleLib_addSample(__POINTER__ isd_p, __POINTER__ isd_end_p, __POINTER__ i
 	__DWORD__ 	n_cpy, smpl_id;
 
 	smpl_id = SampleLib.n_samples;
+
+#if defined(DR_CONSOLE)
+	/* N64: i campioni restano nel file XM in RAM (o sono segnaposto) */
+	SampleLib.samples[smpl_id].start_p = isd_p;
+	SampleLib.samples[smpl_id].end_p = isd_end_p;
+	SampleLib.samples[smpl_id].loopstart_p = isd_loop_p;
+	SampleLib.samples[smpl_id].loopend_p = isd_loopend_p;
+	SampleLib.samples[smpl_id].flags = flags;
+	SampleLib.n_samples++;
+	return;
+#endif
 	n_cpy = 1+!!(flags&4);
 	memcpy(SampleLib.write_p, isd_p, isd_end_p-isd_p+n_cpy);
 

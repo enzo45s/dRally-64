@@ -62,6 +62,10 @@ __POINTER__ ___5f26ch_cdecl(__DWORD__ size){
 
     __POINTER__ rslt;
 
+#if defined(DR_CONSOLE)
+    size = (size+3)&~3u;    /* dentro ci sono parole a 32 bit: sull'N64 vanno allineate */
+#endif
+
     rslt = alloc.next;
     if((size+alloc.next) > alloc.end) ___58b20h(0x17);
     //alloc.next = ptr_align(alloc.next+size, 4);

@@ -58,12 +58,32 @@ __BYTE__ * ___19a464h;
 
 void SampleLib_addSample(__POINTER__, __POINTER__, __POINTER__, __POINTER__, __DWORD__);
 
+#if defined(DR_CONSOLE)
+void dr_mus_add(unsigned int, unsigned int, unsigned int, unsigned int, int);
+void dr_mus_clear(void);
+#endif
+
 static void ___71608h_cdecl(s3m_t * s3m, __DWORD__ ins_n){
 
 	__POINTER__ 	isd_p, isd_end_p, isd_loop_p, isd_loopend_p;
     s3m_instrument_t * ins_p;
 
     ins_p           = S3M_getInstrument(s3m, ins_n);
+#if defined(DR_CONSOLE)
+	{
+		static __BYTE__ vuoto[4] = {0x80, 0x80, 0x80, 0x80};
+
+		dr_mus_add(S3M_getInstrumentSampleData(s3m, ins_n)-(__POINTER__)s3m,
+			ins_p->pcm.length, ins_p->pcm.loopStart, ins_p->pcm.loopEnd, ins_p->pcm.flags&1);
+		Music.volume[ins_n+1] = ins_p->pcm.volume;
+		Music.c2spd[ins_n+1] = ins_p->pcm.c2spd;
+		SampleLib.samples_volume[ins_n+1] = 0;
+		SampleLib.samples_frequency[ins_n+1] = 0;
+		SampleLib_addSample(vuoto, vuoto+1, vuoto, vuoto+1, 0);
+		return;
+	}
+#endif
+
 	isd_p           = S3M_getInstrumentSampleData(s3m, ins_n);
 	isd_end_p       = isd_p+ins_p->pcm.length-1;
     isd_loop_p      = isd_p+ins_p->pcm.loopStart-1;
@@ -110,6 +130,9 @@ void ___716fch(sound_mod_t * smod){
         if(lo_p < tmp_p) lo_p = tmp_p;
     }
 
+#if defined(DR_CONSOLE)
+    dr_mus_clear();
+#endif
     // instruments
     n = -1;
     while(++n < s3m->instrumentCount){
@@ -120,6 +143,9 @@ void ___716fch(sound_mod_t * smod){
     }
 
     printf("%6td\n", hi_p-(__POINTER__)s3m);
+#if defined(DR_CONSOLE)
+    hi_p = (__POINTER__)s3m+smod->size;
+#endif
     dRMemory_resize((__POINTER__)s3m, hi_p-(__POINTER__)s3m);
     ___5f2b4h_cdecl();
 }

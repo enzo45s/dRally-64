@@ -69,8 +69,13 @@ typedef union what_u {
 typedef struct unpacked_s {
 	union {
 		struct {
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+			__BYTE__ 	note_octave:4;		/* nibble alto */
+			__BYTE__ 	note_note:4;
+#else
 			__BYTE__ 	note_note:4;
 			__BYTE__ 	note_octave:4;
+#endif
 		};
 		__BYTE__ note;
 	};

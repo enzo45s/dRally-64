@@ -255,3 +255,14 @@ void bpa_close(BPA * bpa){
     }
 }
 
+
+/* posizione della voce corrente dentro l'archivio */
+long bpa_entry_offset(BPA * bpa){
+
+    long    off = sizeof(bpa_header_t);
+    int     n;
+
+    for(n = 0; n < bpa->entry; n++) off += bpa->header.fat[n].size;
+
+    return off;
+}
