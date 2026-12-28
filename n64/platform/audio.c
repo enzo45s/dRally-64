@@ -41,11 +41,15 @@ extern uint32_t ___68910h_offset[32], ___68990h[32], ___68a10h[32], ___68a90h[32
  * ROM mentre suonano. len = campioni propri, wave.len aggiunge il ritorno del
  * ping-pong. */
 typedef struct { waveform_t wave; int len, id; char name[12]; } sfx_t;
-#define CACHE_MENU (160*1024)
+#define CACHE_MENU (64*1024)
 #define MARGINE    (300*1024)             /* RAM da lasciare libera in gara */
 #define NSFX 160
 static sfx_t sfx[NSFX];
 static int8_t *blocco;
+static int in_zona;
+void *dr_zona_alloc(size_t);
+int dr_zona_free(void *);
+void dr_zona_stato(unsigned *, unsigned *);
 static int nsfx, open_;
 uint32_t dr_audio_ticks;                      /* tempo CPU speso per l'audio */
 unsigned dr_audio_vuoti, dr_audio_pausa_ms;   /* diagnostica: coda vuota, pausa massima */
@@ -131,7 +135,10 @@ void dr_audio_open(void){
      * piu': lo si fa subito, in fondo alla memoria, e non a meta' di una gara */
     static waveform_t zitto = { .name = "zitto", .bits = 8, .channels = 1,
                                 .frequency = OUT_HZ, .len = 1024, .read = vuoto };
-    for(int i=0;i<NCH;i++){ mixer_ch_play(i, &zitto); mixer_ch_stop(i); freq[i] = -1; }
+    for(int i=0;i<NCH;i++){
+        if(i < 24){ mixer_ch_play(i, &zitto); mixer_ch_stop(i); }   /* 4 KB l'uno */
+        freq[i] = -1;
+    }
     mixer_add_event(0, tick, NULL);
     open_ = 1;
 }
@@ -141,7 +148,9 @@ void dr_audio_unload(void){
     for(int i=0;i<NCH;i++){ mixer_ch_stop(i); freq[i] = -1; }
     rspq_highpri_sync();                /* l'RSP non deve piu' leggere i campioni */
     rspq_wait();
-    free(blocco); blocco = NULL; nsfx = 0;
+    if(!in_zona) free(blocco);
+    else dr_zona_free(blocco);
+    blocco = NULL; in_zona = 0; nsfx = 0;
     dr_audio_ram_kb = dr_audio_rom = 0;
 }
 
@@ -168,7 +177,14 @@ static void riempi(void){
         posto = h.total - h.used - MARGINE;
     }
     if(posto > tot) posto = tot;
-    while(posto >= 32*1024 && !(blocco = memalign(16, posto))) posto -= 32*1024;
+    /* in gara la zona del gioco ha di solito posto avanzato */
+    if(dr_in_race_memory()){
+        unsigned libera, maggiore;
+        dr_zona_stato(&libera, &maggiore);
+        if(maggiore >= (unsigned)tot + MARGINE && (blocco = dr_zona_alloc(tot))){ in_zona = 1; posto = tot; }
+    }
+    if(!blocco)
+        while(posto >= 32*1024 && !(blocco = memalign(16, posto))) posto -= 32*1024;
     int usati = 0;
     /* prima gli anelli (motori, strumenti tenuti), poi i corti, poi il resto */
     for(int giro=0; blocco && giro<3; giro++)

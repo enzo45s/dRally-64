@@ -112,9 +112,11 @@ void SDL_RenderPresent(SDL_Renderer *r){
     if(dr_show_stats && mode_w == 320){
         extern volatile unsigned dr_fpu_fixes;
         extern unsigned dr_audio_ram_kb, dr_audio_rom;
+        void dr_zona_stato(unsigned *, unsigned *);
+        unsigned zl, zm; dr_zona_stato(&zl, &zm);
         heap_stats_t h; sys_get_heap_stats(&h);
-        rdpq_text_printf(NULL, 1, 104, 30, "%.1f fps  fpu %u\ngioco %.1f ms\nvideo %.1f\nattesa %.1f\naudio %.1f\nRAM libera %d KB\ncampioni %u KB, ROM %u",
-                         st.fps, dr_fpu_fixes, st.g, st.v, st.w, st.a, (h.total - h.used)/1024, dr_audio_ram_kb, dr_audio_rom);
+        rdpq_text_printf(NULL, 1, 104, 30, "%.1f fps  fpu %u\ngioco %.1f ms\nvideo %.1f\nattesa %.1f\naudio %.1f\nRAM libera %d KB + %u\ncampioni %u KB, ROM %u",
+                         st.fps, dr_fpu_fixes, st.g, st.v, st.w, st.a, (h.total - h.used)/1024, zl/1024, dr_audio_ram_kb, dr_audio_rom);
     }
     /* In gara il gioco riscrive il buffer solo dopo decine di ms: non si aspetta
      * l'RDP. Nei menu (640) lo riscrive subito, quindi si aspetta. */

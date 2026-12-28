@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "drmemory.h"
+#if defined(DR_CONSOLE)
+#include <malloc.h>
+#endif
 
 
 typedef enum MEM_TYPE {
@@ -29,6 +32,60 @@ typedef struct AllocEntry {
 
 static AllocBase ___24ccb0h;
 
+#if defined(DR_CONSOLE)
+/* N64: il gioco ha una sua zona di memoria. La grafica dei menu (quasi 4 MB) e
+ * i buffer della gara la usano a turno; schermo, audio e libreria stanno fuori
+ * e non possono spezzarla. Quello che non ci sta va nella memoria comune.
+ * Primo posto libero che basta; i blocchi liberi vicini si riuniscono. */
+#ifndef ZONA
+#define ZONA    (3328*1024)
+#endif
+#define MINIMO  4096            /* i pezzi piccoli stanno nella memoria comune */
+typedef struct blk { size_t size; struct blk *next; size_t used, pad; } blk_t;
+static blk_t *zona;
+static char *zona_fine;
+
+static void zona_init(void){
+    if(!(zona = memalign(16, ZONA))) return;
+    zona->size = ZONA - sizeof(blk_t); zona->next = 0; zona->used = 0;
+    zona_fine = (char *)zona + ZONA;
+}
+void *dr_zona_alloc(size_t n){
+    n = (n + 15) & ~(size_t)15;
+    for(blk_t *b = zona; b; b = b->next){
+        if(b->used || b->size < n) continue;
+        if(b->size >= n + sizeof(blk_t) + 16){
+            blk_t *r = (blk_t *)((char *)(b + 1) + n);
+            r->size = b->size - n - sizeof(blk_t); r->next = b->next; r->used = 0;
+            b->next = r; b->size = n;
+        }
+        b->used = 1;
+        return b + 1;
+    }
+    return 0;
+}
+/* libera p; 0 se non e' della zona */
+int dr_zona_free(void *p){
+    if(!zona || (char *)p < (char *)zona || (char *)p >= zona_fine) return 0;
+    blk_t *prima = 0;
+    for(blk_t *b = zona; b; prima = b, b = b->next){
+        if((void *)(b + 1) != p) continue;
+        b->used = 0;
+        if(b->next && !b->next->used){ b->size += sizeof(blk_t) + b->next->size; b->next = b->next->next; }
+        if(prima && !prima->used){ prima->size += sizeof(blk_t) + b->size; prima->next = b->next; }
+        break;
+    }
+    return 1;
+}
+void dr_zona_stato(unsigned *libera, unsigned *maggiore){
+    *libera = *maggiore = 0;
+    for(blk_t *b = zona; b; b = b->next) if(!b->used){
+        *libera += b->size;
+        if(b->size > *maggiore) *maggiore = b->size;
+    }
+}
+#endif
+
 void ___58b20h(unsigned int err_n, ...);
 
 __POINTER__ dRMemory_alloc(size_t size){
@@ -52,7 +109,8 @@ __POINTER__ dRMemory_alloc(size_t size){
 
 #if defined(DR_CONSOLE)
 	/* N64: se la memoria finisce fermarsi, non restituire un blocco vecchio */
-	if(!(alloc = malloc(size))){
+	alloc = size >= MINIMO ? dr_zona_alloc(size) : 0;
+	if(!alloc && !(alloc = malloc(size))){
 		void dr_dump(const char *, unsigned int);
 		static char msg[48];
 		snprintf(msg, sizeof(msg), "Memoria finita: servivano %u byte", (unsigned)size);
@@ -88,6 +146,9 @@ void dRMemory_free(__POINTER__ mem){
         ___58b20h(0xe);
         break;
     case DOS4G_MEMORY:
+#if defined(DR_CONSOLE)
+        if(!dr_zona_free(ptr[n].linear))
+#endif
         free(ptr[n].linear);
         break;
     default:
@@ -150,6 +211,9 @@ void dRally_Memory_init(void){
     ___24ccb0h.nbytes = size;
 
     memset(___24ccb0h.linear, 0, size);
+#if defined(DR_CONSOLE)
+    zona_init();
+#endif
 }
 
 void dRally_Memory_clean(void){

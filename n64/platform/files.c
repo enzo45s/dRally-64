@@ -9,8 +9,8 @@
 FILE *__real_fopen(const char *name, const char *mode);
 int __real_fclose(FILE *f);
 
-#define NFILES 16
-#define CAP (8*1024)   /* salvataggi e DR.CFG stanno in 4 KB; erano 64 KB a file */
+#define NFILES 10      /* 8 salvataggi e DR.CFG */
+#define CAP (4*1024)   /* salvataggi e DR.CFG stanno in 4 KB */
 static char buffers[NFILES][CAP] __attribute__((aligned(8)));
 static struct { char name[64]; char *data; size_t len; FILE *open; int writing; } ram[NFILES];
 
