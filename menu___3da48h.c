@@ -57,6 +57,12 @@ void menu___3da48h(void){
 		strcat(esp, ___1a0d60h);
 		strcat(esp, "sanim.haf");
 		D(esp+0x6c) = !!GET_FILE_SIZE(esp);
+#if defined(DR_CONSOLE)
+		/* N64: la dimostrazione non rimostra il video d'apertura. Il video passa
+		 * a 320x240 con la grafica dei menu caricata, e al ritorno non si
+		 * trovano piu' due blocchi da 600 KB per lo schermo a 640x480. */
+		D(esp+0x6c) = 0;
+#endif
 		ebp = 0x32;
 		edx = 0x640000;
 		memcpy(___1a1124h__VESA101h_ScreenBufferA, ___1a112ch__VESA101_ACTIVESCREEN_PTR, 0x4b000);
