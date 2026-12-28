@@ -14,9 +14,9 @@ static int logical_w = 320, logical_h = 240, mode_w, mode_h;
 static uint16_t tlut[256] __attribute__((aligned(16)));
 static uint8_t *bounce; /* copia allineata a 8 byte */
 
-/* Zoom indietro per i CRT: l'immagine intera occupa il 95% dell'uscita video
+/* Zoom indietro per i CRT: l'immagine intera occupa il 92% dell'uscita video
  * (la ridimensiona la VI, nulla viene tagliato). 1.0 = a tutto schermo. */
-#define DR_ZOOM 0.95f
+#define DR_ZOOM 0.92f
 
 static void set_mode(void){
     if(mode_w == logical_w && mode_h == logical_h) return;
