@@ -10,7 +10,7 @@ FILE *__real_fopen(const char *name, const char *mode);
 int __real_fclose(FILE *f);
 
 #define NFILES 16
-#define CAP (64*1024)
+#define CAP (8*1024)   /* salvataggi e DR.CFG stanno in 4 KB; erano 64 KB a file */
 static struct { char name[64]; char *data; size_t len; FILE *open; int writing; } ram[NFILES];
 
 /* SRAM da 32 KB: 8 posti da 0x900 byte e, dopo, la configurazione (0x1000).

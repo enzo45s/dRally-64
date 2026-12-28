@@ -41,6 +41,23 @@ void ___67bbch(void){
     __POINTER__  bp;
     int     isd_length, old_n_samples, new_offset;
 
+#if defined(DR_CONSOLE)
+	/* N64: i 16 bit diventano 8 bit sul posto, senza la copia temporanea di
+	 * tutta la libreria (la RAM e' poca) */
+	for(n = 0; n < (__DWORD__)SampleLib.n_samples; n++){
+
+		if(!(SampleLib.samples[n].flags&4)) continue;
+		isd_p = SampleLib.samples[n].start_p;
+		isd_length = (SampleLib.samples[n].end_p-isd_p+2)/2;
+		for(m = 0; m < (__DWORD__)isd_length; m++) ((__BYTE__ *)isd_p)[m] = (W(isd_p+2*m)>>8)^0x80;
+		SampleLib.samples[n].end_p = isd_p+(SampleLib.samples[n].end_p-isd_p)/2;
+		SampleLib.samples[n].loopstart_p = isd_p+(SampleLib.samples[n].loopstart_p-isd_p)/2;
+		SampleLib.samples[n].loopend_p = isd_p+(SampleLib.samples[n].loopend_p-isd_p)/2;
+		SampleLib.samples[n].flags &= 0xfb;
+	}
+	return;
+#endif
+
 	size = SampleLib.write_p-SampleLib.data_alloc;
 	bp = dRMemory_alloc(size);
 	memcpy(bp, SampleLib.data_alloc, size);

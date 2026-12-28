@@ -48,8 +48,9 @@ static int keep_out(char *s, unsigned int len){
 
 void dr_dump(const char *why, uint32_t pc){
     const char *tail = used > 420 ? last + used - 420 : last;
-    assertf(0, "%s\nframe=%u letture pad=%u PC=%08lx\n%s",
-            why, dr_frames, dr_polls, (unsigned long)pc, tail);
+    heap_stats_t h; sys_get_heap_stats(&h);
+    assertf(0, "%s\nRAM libera: %d di %d KB\nframe=%u letture pad=%u PC=%08lx\n%s",
+            why, (h.total - h.used)/1024, h.total/1024, dr_frames, dr_polls, (unsigned long)pc, tail);
 }
 
 static void watchdog(int ovfl){
@@ -66,7 +67,7 @@ static void boot_screen(void){
         "TR8.BPA","TR9.BPA","CINEM/SANIM.HAF","CINEM/ENDANI.HAF","CINEM/ENDANI0.HAF" };
     console_init(); console_set_render_mode(RENDER_MANUAL);
     console_clear();
-    printf("dRally N64 - diagnostica 23\n\n");
+    printf("dRally N64 - diagnostica 24\n\n");
     int missing = 0;
     for(int i=0;i<17;i++){
         char path[64]; snprintf(path, sizeof(path), "rom:/%s", files[i]);

@@ -28,18 +28,20 @@ extern uint32_t ___68910h_offset[32], ___68990h[32], ___68a10h[32], ___68a90h[32
 #define NCH      16
 #define MAX_HZ   96000.0f
 
-typedef struct { waveform_t wave; int8_t *pcm; char name[12]; } sfx_t;
+/* I campioni restano dove li ha messi il gioco: niente seconda copia in RAM. */
+typedef struct { waveform_t wave; const uint8_t *pcm; int len; char name[12]; } sfx_t;
 static sfx_t *sfx;
 static int nsfx, open_;
 
 static void wave_read(void *ctx, samplebuffer_t *sbuf, int wpos, int wlen, bool seeking){
     sfx_t *s = ctx;
     int8_t *dst = samplebuffer_append(sbuf, wlen);
-    int n = s->wave.len - wpos;
-    if(n > wlen) n = wlen;
-    if(n < 0) n = 0;
-    memcpy(dst, s->pcm + wpos, n);
-    if(n < wlen) memset(dst + n, 0, wlen - n);
+    for(int k=0;k<wlen;k++){
+        int i = wpos + k;
+        if(i >= s->wave.len){ dst[k] = 0; continue; }
+        if(i >= s->len) i = 2*s->len - 1 - i;       /* ritorno del ping-pong */
+        dst[k] = s->pcm[i] ^ 0x80;                  /* senza segno -> con segno */
+    }
 }
 
 void dr_audio_open(void){
@@ -54,7 +56,6 @@ void dr_audio_unload(void){
     if(!open_ || !sfx) return;
     for(int i=0;i<NCH;i++) mixer_ch_stop(i);
     rspq_wait();                        /* l'RSP non deve piu' leggere i buffer */
-    for(int i=0;i<nsfx;i++) free(sfx[i].pcm);
     free(sfx); sfx = NULL; nsfx = 0;
 }
 
@@ -72,11 +73,9 @@ void dr_audio_load(void){
         int loop = mode ? d->loopend_p - d->loopstart_p : 0;
         if(len <= 0 || loop < 0 || loop > len){ len = 1; loop = 0; mode = 0; }
         int extra = mode >= 2 ? loop : 0;
-        int8_t *pcm = malloc(len + extra);
-        for(int k=0;k<len;k++) pcm[k] = d->start_p[k] ^ 0x80;
-        for(int k=0;k<extra;k++) pcm[len+k] = pcm[len-1-k];
         sfx_t *s = &sfx[i];
-        s->pcm = pcm;
+        s->pcm = d->start_p;
+        s->len = len;
         snprintf(s->name, sizeof(s->name), "sfx%d", i);
         s->wave.name = s->name;
         s->wave.bits = 8;
