@@ -38,11 +38,33 @@ static uint32_t checksum(const uint8_t *p, size_t n){
 }
 static int find(const char *name);
 
+/* Dimensione dell'immagine (menu Configure), in percento. Sta in una zona a
+ * parte, dopo la configurazione: salvataggi e DR.CFG non cambiano formato. */
+#define ZOOM_OFF 0x5800
+#define ZOOM_MAGIC 0x44525A4Du   /* "DRZM" */
+int dr_zoom_percent = 100;
+
+void dr_zoom_save(void){
+    if(!sram_ok) return;
+    head_t h = { ZOOM_MAGIC, dr_zoom_percent, 0, 0 };
+    h.sum = checksum((uint8_t *)&h.len, sizeof(h.len));
+    memcpy(image, &h, sizeof(h));
+    sram_write(image, ZOOM_OFF, sizeof(h));
+}
+static void zoom_load(void){
+    head_t h;
+    sram_read(image, ZOOM_OFF, sizeof(h));
+    memcpy(&h, image, sizeof(h));
+    if(h.magic == ZOOM_MAGIC && h.sum == checksum((uint8_t *)&h.len, sizeof(h.len))
+       && h.len >= 85 && h.len <= 100) dr_zoom_percent = h.len;
+}
+
 /* All'avvio: legge la SRAM. Ritorna il numero di file trovati, -1 se non c'e'. */
 int dr_storage_init(void){
     sram_init();
     sram_ok = sram_detect() > 0;
     if(!sram_ok) return -1;
+    zoom_load();
     int found = 0;
     for(int k=0; k<NSAVE; k++){
         size_t off, size; region(k, &off, &size);

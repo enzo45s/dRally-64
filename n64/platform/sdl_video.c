@@ -14,17 +14,22 @@ static int logical_w = 320, logical_h = 240, mode_w, mode_h;
 static uint16_t tlut[256] __attribute__((aligned(16)));
 static uint8_t *bounce; /* copia allineata a 8 byte */
 
-/* Zoom indietro per i CRT: l'immagine intera occupa il 92% dell'uscita video
- * (la ridimensiona la VI, nulla viene tagliato). 1.0 = a tutto schermo. */
-#define DR_ZOOM 0.92f
+/* Zoom indietro per i CRT: la VI ridimensiona l'immagine intera, nulla viene
+ * tagliato. La percentuale si sceglie in Configure > Screen Size. */
+extern int dr_zoom_percent;
+static float zoom_margin(void){ return (100 - dr_zoom_percent) / 200.0f; }  /* per lato */
 
 static void set_mode(void){
     if(mode_w == logical_w && mode_h == logical_h) return;
     if(mode_w){ rspq_wait(); display_close(); }
     resolution_t res = logical_w > 320 ? RESOLUTION_640x480 : RESOLUTION_320x240;
-    res.overscan_margin = (1.0f - DR_ZOOM) / 2;   /* per lato */
+    res.overscan_margin = zoom_margin();
     display_init(res, DEPTH_16_BPP, logical_w > 320 ? 2 : 3, GAMMA_NONE, FILTERS_RESAMPLE);
     mode_w = logical_w; mode_h = logical_h;
+}
+
+void dr_zoom_apply(void){
+    if(mode_w) vi_set_borders(vi_calc_borders(4.0f/3.0f, zoom_margin()));
 }
 
 SDL_Surface *SDL_CreateRGBSurfaceWithFormatFrom(void *p,int w,int h,int depth,int pitch,Uint32 fmt){

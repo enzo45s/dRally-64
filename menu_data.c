@@ -72,7 +72,11 @@ char ___1866b8h[9][9][50] = {
     {//  3
         /*0*/   "Music Volume",
         /*1*/   "Effect Volume",
+#if defined(DR_CONSOLE)
+        /*2*/   "Screen Size",
+#else
         /*2*/   "Define Keyboard",
+#endif
         /*3*/   "Define Gamepad/Joystick",
         /*4*/   "Gamepad Disabled",
         /*5*/   "Previous Menu",

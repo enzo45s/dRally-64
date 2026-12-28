@@ -128,6 +128,74 @@ static int helper_volume2(const char * label, int vol, void (*vol_cb)(int)){
 	return vol;
 }
 
+#if defined(DR_CONSOLE)
+/* Cursore per la dimensione dell'immagine, con la grafica di quello del volume.
+ * L'effetto si vede subito; il valore resta in SRAM. */
+extern int dr_zoom_percent;
+void dr_zoom_apply(void);
+void dr_zoom_save(void);
+
+#define ZOOM_MIN 85
+#define ZOOM_MAX 100
+
+static void helper_screen_size(void){
+
+	int 		i, j, knob;
+	__BYTE__ 	px, scankey;
+	__DWORD__ 	eax;
+	__BYTE__ 	esp[0xc];
+
+	___13710h(3, 0);
+	___13248h_cdecl(0xd6, 0xda, 0x14a, 0x46, 1);
+	___12e78h_cdecl(___1a1108h, (font_props_t *)___185c0bh, "Adjust screen size:", 0x235e0);
+	___12cb8h__VESA101_PRESENTSCREEN();
+
+	scankey = 0;
+	while(1){
+
+		scankey = ___5994ch();
+
+		if(((scankey == DR_SCAN_LEFT)||(scankey == DR_SCAN_KP_4))&&(dr_zoom_percent > ZOOM_MIN)){ dr_zoom_percent--; dr_zoom_apply(); }
+		if(((scankey == DR_SCAN_RIGHT)||(scankey == DR_SCAN_KP_6))&&(dr_zoom_percent < ZOOM_MAX)){ dr_zoom_percent++; dr_zoom_apply(); }
+
+		knob = 128*(dr_zoom_percent-ZOOM_MIN)/(ZOOM_MAX-ZOOM_MIN);
+
+		j = -1;
+		while(++j < 30) memset(___1a112ch__VESA101_ACTIVESCREEN_PTR+0x280*(246+j)+220, 0xc4, 275);
+
+		j = -1;
+		while(++j < 24){
+
+			i = -1;
+			while(++i < 172){
+
+				if((px = read_b(___1a1ea4h+172*j+i)) != 0) write_b(___1a112ch__VESA101_ACTIVESCREEN_PTR+160314+0x280*j+i, px);
+			}
+		}
+
+		j = -1;
+		while(++j < 24){
+
+			i = -1;
+			while(++i < 10){
+
+				if((px = read_b(___1a1ebch+10*j+i)) != 0) write_b(___1a112ch__VESA101_ACTIVESCREEN_PTR+knob+160329+0x280*j+i, px);
+			}
+		}
+
+		___1398ch__VESA101_PRESENTRECTANGLE(knob+160327, ___1a112ch__VESA101_ACTIVESCREEN_PTR+knob+160327, 14, 24);
+		eax = ___1f094h_cdecl(strcat(itoa_watcom106(dr_zoom_percent, esp, 10), "%"));
+		___12e78h_cdecl(___1a10cch, (font_props_t *)___185ba9h, esp, 157109-eax);
+		___12cb8h__VESA101_PRESENTSCREEN();
+		___2ab50h();
+
+		if((scankey == DR_SCAN_ENTER)||(scankey == DR_SCAN_KP_ENTER)||(scankey == DR_SCAN_ESCAPE)||(D(___196a84h) != 0)) break;
+	}
+
+	dr_zoom_save();
+}
+#endif
+
 // CONFIGURE
 void menu___218b4h(void){
 
@@ -156,7 +224,12 @@ void menu___218b4h(void){
 			dRally_Sound_pushEffect(1, SFX_CLICK_1, 0, ___24cc54h_sfx_volume, 0x28000, 0x8000);
 			break;
 		case 2: // DEFINE KEYBOARD
+#if defined(DR_CONSOLE)
+			helper_screen_size();	// al suo posto: SCREEN SIZE
+			dRally_Sound_pushEffect(1, SFX_CLICK_1, 0, ___24cc54h_sfx_volume, 0x28000, 0x8000);
+#else
 			menu___204fch();
+#endif
 			break;
 		case 3:	// DEFINE GAMEPAD/JOYSTICK
 #if defined(DR_GAMEPAD)
