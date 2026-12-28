@@ -1,5 +1,8 @@
 #include "drally.h"
 #include "assets.h"
+#include <string.h>
+
+void dRMemory_free(void *);
 
     extern __POINTER__ ___1a1e98h;
     extern __BYTE__ * ___1a1eb8h;
@@ -27,6 +30,23 @@ __POINTER__ dRally_Assets_loadDecode(const char * bpa, const char * name, int si
     old_bpa_read(bpa, ___1a54d0h, name);
 	rslt = ___3f71ch__allocateMemory(size);
 	bpk_decode2(rslt, ___1a54d0h);
+#if defined(DR_CONSOLE)
+	/* scritte nella grafica che citano tasti del PC */
+	{
+		void dr_patch_quicksave(__BYTE__ *);
+		void dr_patch_signup(__BYTE__ *, const __BYTE__ *);
+
+		if(!strcmp(name, "shoptxt1.bpk")||!strcmp(name, "blacktx1.bpk")) dr_patch_quicksave(rslt);
+		if(!strcmp(name, "entertx2.bpk")){
+
+			__POINTER__ font = ___3f71ch__allocateMemory(0x2800);
+			old_bpa_read(bpa, ___1a54d0h, "blacktx1.bpk");
+			bpk_decode2(font, ___1a54d0h);
+			dr_patch_signup(rslt, font);
+			dRMemory_free(font);
+		}
+	}
+#endif
 
 	return rslt;
 }
