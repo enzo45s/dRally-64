@@ -217,6 +217,7 @@ static void race___4ff50h_helper(int n){ D(___243c60h) = n; race___4ff50h(); }
 void dr_audio_update(void);
 void dr_carico(int);
 #define DR_MUSICA() dr_audio_update()     /* tra un caricamento e l'altro */
+#include "n64/platform/copia.h"
 #else
 #define DR_MUSICA()
 #define dr_carico(x)
@@ -657,7 +658,11 @@ void race_main(int MyIndex, int NumCars){		// my_position_index, number_of_racer
 		while(++m < 0xc8){	// COPY TRACK BACKGROUND
 
 
+#if defined(DR_CONSOLE)
+			dr_copia(BACKBUFFER+0x200*m+CURRENT_VIEWPORT_X+0x60, TRX_IMA+TRX_WIDTH*(TRX_VIEWPORT_TL_Y+m)+TRX_VIEWPORT_TL_X, ecx);
+#else
 			memcpy(BACKBUFFER+0x200*m+CURRENT_VIEWPORT_X+0x60, TRX_IMA+TRX_WIDTH*(TRX_VIEWPORT_TL_Y+m)+TRX_VIEWPORT_TL_X, ecx);
+#endif
 		}
 
 #if defined(DR_MULTIPLAYER)

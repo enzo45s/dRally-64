@@ -99,6 +99,8 @@ void race___53464h(void){
 	__BYTE__ 		px;
 	xc50_t *	p;
 	x2c_t * 	q;
+	/* non cambia durante il disegno: letto una volta, non a ogni triangolo */
+	const int textures = dRally_Race_getSettings(RACE_TEXTURES);
 
 
 	object_i = -1;
@@ -234,7 +236,7 @@ void race___53464h(void){
 					} // i
 				} // i
 
-				if(dRally_Race_getSettings(RACE_TEXTURES)){
+				if(textures){
 				
 					D(___243c9ch) = ___1e8848h[objMap(object_i)][n];
 
