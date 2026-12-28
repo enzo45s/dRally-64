@@ -201,8 +201,10 @@ void CONFIG_READ(void){
         for (int i = 0; i < 10; i++)
         {
             hof_entry_t* hof = &___1a0e28h[i];
-            hof->races = SDL_SwapLE32(hof->races);
-            hof->difficulty = SDL_SwapLE32(hof->difficulty);
+            /* le versioni fino alla diagnostica 21 potevano salvare una voce al contrario */
+            if (hof->races > 0xffffu) hof->races = __builtin_bswap32(hof->races);
+            if (hof->difficulty > PETROL_IN_MY_VEINS) hof->difficulty = __builtin_bswap32(hof->difficulty);
+            if (hof->difficulty > PETROL_IN_MY_VEINS) hof->difficulty = I_LIVE_TO_RIDE;
         }
         ___1a1140h.accelerate = SDL_SwapLE32(cfg->kb_accelerate);
         ___1a1140h.brake = SDL_SwapLE32(cfg->kb_brake);
@@ -287,12 +289,6 @@ void CONFIG_WRITE(void){
         }
     }
     memcpy(cfg->hall_of_fame, ___1a0e28h, sizeof(cfg->hall_of_fame));
-    for (int i = 0; i < 10; i++)
-    {
-        hof_entry_t* hof = &cfg->hall_of_fame[i];
-        hof->races = SDL_SwapLE32(hof->races);
-        hof->difficulty = SDL_SwapLE32(hof->difficulty);
-    }
     cfg->kb_accelerate = SDL_SwapLE32(___1a1140h.accelerate);
     cfg->kb_brake = SDL_SwapLE32(___1a1140h.brake);
     cfg->kb_steer_left = SDL_SwapLE32(___1a1140h.steer_left);

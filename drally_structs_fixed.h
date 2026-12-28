@@ -5,7 +5,8 @@
 
 #pragma pack(push,1)
 
-typedef struct hof_entry_s {
+/* la classifica viene letta con D() (little-endian): la struttura deve dire lo stesso */
+typedef struct DR_LE hof_entry_s {
     char    	name[12];
     __DWORD__   races;
     __DWORD__   difficulty;
