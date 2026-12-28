@@ -223,6 +223,18 @@ static void poll_pad(void){
     held = now;
 }
 
+/* Chiudendo una finestra di gara il gioco azzera kmap: i tasti che si stanno
+ * ancora tenendo premuti vanno ridati, altrimenti A tornando in pista non
+ * accelera. Start e Invio esclusi, per non riaprire o chiudere finestre. */
+void dr_pad_riprendi(void){
+    extern uint8_t kmap[];
+    for(int i=0;i<P_COUNT;i++){
+        if(i == P_START || !(held & (1u << i))) continue;
+        for(int k=0;k<2;k++)
+            if(sent[i][k] && sent[i][k] != SDL_SCANCODE_RETURN) kmap[dR_Scancodes[sent[i][k]]] = 1;
+    }
+}
+
 /* Il gioco tiene solo l'ultimo tasto, e il rilascio lo azzera: dopo una
  * pressione, l'evento seguente (anche il rilascio) aspetta 40 ms. */
 int SDL_PollEvent(SDL_Event *e){

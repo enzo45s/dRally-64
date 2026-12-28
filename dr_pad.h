@@ -11,5 +11,6 @@ void dr_bind_unpack(uint32_t v);
 void dr_pad_cattura(void);
 int dr_pad_catturato(void);
 int dr_pad_uscita(void);
+void dr_pad_riprendi(void);
 extern int dr_abort_popup;
 #endif

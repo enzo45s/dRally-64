@@ -8,22 +8,61 @@
 #define W 640
 #define PX(p,x,y) ((p)[W*(y)+(x)])
 
-/* "F2 - QUICK SAVE" / "F3 - QUICK LOAD": al posto di F2/F3 la C (presa da
- * QUICK) e una freccia, cioe' i tasti C sinistra e C destra. */
+/* "F2 - QUICK SAVE" / "F3 - QUICK LOAD" -> "C LEFT - QUICK SAVE" /
+ * "C RIGHT - QUICK LOAD", allineate a destra. Le lettere sono quelle delle due
+ * righe originali (righe di 8 pixel); T, R, G e H, che non ci sono, hanno la
+ * sola maschera e prendono il colore della I riga per riga. */
+static const struct { char c; uint8_t w; uint16_t x; uint8_t y, riga[8]; } voci[] = {
+    {'F', 7, 522, 0, {0x00,0x7f,0x07,0x1f,0x1f,0x03,0x07,0x00}},
+    {'-', 3, 544, 0, {0x00,0x00,0x00,0x07,0x07,0x00,0x00,0x00}},
+    {'Q', 8, 554, 0, {0x1c,0x7f,0x67,0xe3,0xfb,0x7f,0x7e,0x60}},
+    {'U', 7, 564, 0, {0x00,0x63,0x63,0x63,0x63,0x7f,0x3e,0x00}},
+    {'I', 2, 574, 0, {0x00,0x03,0x03,0x03,0x03,0x03,0x03,0x00}},
+    {'C', 8, 578, 0, {0x38,0xfe,0x46,0x07,0x07,0xfe,0xfc,0x00}},
+    {'K', 7, 588, 0, {0x00,0x73,0x3f,0x1f,0x3f,0x73,0x77,0x00}},
+    {'S', 7, 602, 0, {0x1c,0x7f,0x37,0x7f,0x71,0x7f,0x3f,0x00}},
+    {'A', 7, 611, 0, {0x00,0x1e,0x3e,0x36,0x3f,0x7f,0x63,0x00}},
+    {'V', 8, 619, 0, {0x00,0xe7,0x66,0x7e,0x3c,0x3c,0x3c,0x00}},
+    {'E', 6, 629, 0, {0x20,0x3f,0x33,0x1f,0x1f,0x3f,0x3f,0x00}},
+    {'L', 7, 602, 8, {0x00,0x07,0x07,0x07,0x07,0x7f,0x7f,0x00}},
+    {'O', 8, 610, 8, {0x38,0xfe,0xe6,0xc7,0xc7,0xfe,0x7c,0x00}},
+    {'D', 7, 630, 8, {0x00,0x3f,0x7b,0x73,0x73,0x7f,0x3f,0x00}},
+    {'T', 6, 0, 0, {0x00,0x3f,0x3f,0x0c,0x0c,0x0c,0x0c,0x00}},
+    {'R', 6, 0, 0, {0x00,0x1f,0x33,0x33,0x1f,0x1b,0x33,0x00}},
+    {'H', 6, 0, 0, {0x00,0x33,0x33,0x3f,0x3f,0x33,0x33,0x00}},
+    {'G', 6, 0, 0, {0x00,0x3e,0x03,0x3b,0x33,0x33,0x3e,0x00}},
+};
+static int voce(char c){
+    int i = 0;
+    while(voci[i].c != c) i++;
+    return i;
+}
 void dr_patch_quicksave(uint8_t *img){
-    enum { X = 522, CW = 8, CX = 578, AX = 532 };
-    static const uint8_t arrow[5][2] = {{3,4},{1,4},{0,4},{1,4},{3,4}};
-    for(int line=0; line<2; line++){
-        for(int y=8*line; y<8*line+8; y++){
-            for(int x=X; x<=536; x++) PX(img,x,y) = PX(img, 538 + (x-X)%5, y);
-            for(int c=0; c<CW; c++) PX(img,X+c,y) = PX(img,CX+c,y);
-        }
-        for(int r=0; r<5; r++){
-            int y = 8*line + 1 + r;
-            /* colore della riga: quello del tratto verticale della C */
-            uint8_t col = PX(img, CX+1, y);
-            for(int c=arrow[r][0]; c<=arrow[r][1]; c++)
-                PX(img, line ? AX+4-c : AX+c, y) = col;
+    static const char *const testo[2] = { "C LEFT - QUICK SAVE", "C RIGHT - QUICK LOAD" };
+    enum { SPAZIO = 5, DESTRA = 639, IX = 574 };
+    static uint8_t old[W*16];
+    memcpy(old, img, sizeof(old));
+    int largo = 0;
+    for(int r=0;r<2;r++){
+        int w = -1;
+        for(const char *s=testo[r];*s;s++) w += *s == ' ' ? SPAZIO : voci[voce(*s)].w + 1;
+        if(w > largo) largo = w;
+    }
+    int x0 = DESTRA - largo, da = x0 - 2;
+    /* sfondo: si ripetono le tre colonne subito a sinistra */
+    for(int y=0;y<16;y++) for(int x=da;x<W;x++) PX(img,x,y) = PX(old, da-1-((x-da)%3), y);
+    for(int r=0;r<2;r++){
+        int x = x0;
+        for(const char *s=testo[r];*s;s++){
+            if(*s == ' '){ x += SPAZIO; continue; }
+            int v = voce(*s);
+            for(int y=0;y<8;y++){
+                uint8_t ink = PX(old, IX, y);
+                for(int i=0;i<voci[v].w;i++)
+                    if(voci[v].riga[y] & (1u << i))
+                        PX(img, x+i, 8*r+y) = voci[v].x ? PX(old, voci[v].x+i, voci[v].y+y) : ink;
+            }
+            x += voci[v].w + 1;
         }
     }
 }

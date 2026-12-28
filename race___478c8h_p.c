@@ -333,6 +333,9 @@ void race___478c8h(__DWORD__ A1){
 	setCounter(3, D(___243878h));
 	D(___243330h) = D(___243878h);
 	if(j != 0) kmap[DR_SCAN_F1] = 0x1;
+#if defined(DR_CONSOLE)
+	dr_pad_riprendi();
+#endif
 }
 
 void race___47ed8h(__DWORD__ A0){

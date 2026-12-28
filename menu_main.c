@@ -152,19 +152,30 @@ void menu_main(void){
 	memset(s_6c[D(___1a1ef8h)].name, 0, 12);
 
 	dRChatbox_clear();
-	dRChatbox_push("           Welcome to Death Rally - Full version 1.1",            1);
-	dRChatbox_push("       Powered by dRally, open source Death Rally engine",        1);
 #if defined(DR_CONSOLE)
-	dRChatbox_push("       N64 Port by: Enzo45s a.k.a. the_delta_machine - 2027",       1);
+	dRChatbox_push("           \xfa\xfa\xfa\xfa" "Welcome to Death Rally - Full version 1.1", 1);
+#else
+	dRChatbox_push("           Welcome to Death Rally - Full version 1.1",            1);
+#endif
+#if defined(DR_CONSOLE)
+	dRChatbox_push("       \xfa" "Powered by dRally, open source Death Rally engine", 1);
+#else
+	dRChatbox_push("       Powered by dRally, open source Death Rally engine",        1);
+#endif
+#if defined(DR_CONSOLE)
+	dRChatbox_push("      \xfa\xfa\xfa\xfa" "N64 Port by: Enzo45s a.k.a. the_delta_machine - 2027", 1);
+	dRChatbox_push("",                                                                1);
 #else
 	dRChatbox_push("",                                                                1);
 #endif
 #if defined(DR_CONSOLE)
-	dRChatbox_push("   Use the stick to change selection and press A to confirm.", 1);
+	dRChatbox_push("    \xfa\xfa" "Use the stick to change selection and press A to confirm.", 1);
 #else
 	dRChatbox_push(" Use arrow keys to change selection and press enter to confirm.", 1);
 #endif
+#if !defined(DR_CONSOLE)
 	dRChatbox_push("",                                                                1);
+#endif
 
 	___135fch(0, 371, 639, 109);	// Render Chatbox Delimiters
 	___23230h();					// Render Chatbox Text
