@@ -213,6 +213,13 @@ static void race___52ac4h_helper(int n){ D(___243c60h) = n; race___52ac4h(); }
 static void race___526ach_helper(int n){ D(___243c60h) = n; race___526ach(); }
 static void race___4ff50h_helper(int n){ D(___243c60h) = n; race___4ff50h(); }
 
+#if defined(DR_CONSOLE)
+void dr_audio_update(void);
+#define DR_MUSICA() dr_audio_update()     /* tra un caricamento e l'altro */
+#else
+#define DR_MUSICA()
+#endif
+
 // ___56774h
 void race_main(int MyIndex, int NumCars){		// my_position_index, number_of_racers
 
@@ -258,17 +265,29 @@ void race_main(int MyIndex, int NumCars){		// my_position_index, number_of_racer
 #endif // DR_MULTIPLAYER
 
 	___60705h(&race___40164h);
+	DR_MUSICA();
 	race___49bd4h();
+	DR_MUSICA();
 	race_alloc();
+	DR_MUSICA();
 	race___4539ch();
+	DR_MUSICA();
 	___2432c8h = &race___492f4h;
+	DR_MUSICA();
 	race___42824h();
+	DR_MUSICA();
 	race___4a25ch();
+	DR_MUSICA();
 	race___405bch();
+	DR_MUSICA();
 	race___4a6b4h();
+	DR_MUSICA();
 	race___4083ch();
+	DR_MUSICA();
 	race___4adach();
+	DR_MUSICA();
 	race___4580ch();
+	DR_MUSICA();
 	dRally_Sound_stop();
 	dRally_Sound_release();
 	___606dfh();
@@ -287,14 +306,20 @@ void race_main(int MyIndex, int NumCars){		// my_position_index, number_of_racer
 	dRally_Sound_setSampleRate(0x5622);
 	dRally_Sound_play();
 	dRally_Sound_setMasterVolume(0);
+	DR_MUSICA();
 	if(!dRally_Race_getSettings(RACE_MSX)) dRally_Sound_setMusicVolume(0);
 	if(!dRally_Race_getSettings(RACE_SFX)) dRally_Sound_setEffectsVolume(0);
 	race___45a24h();
+	DR_MUSICA();
 	if(D(___196dach) != 0) race___4af3ch();
 	race___496b0h();
+	DR_MUSICA();
 	race___405bch();
+	DR_MUSICA();
 	race___49a34h();
+	DR_MUSICA();
 	dRally_Sound_pushEffect(1, (s_94[MY_CAR_IDX].__0&0xff)+25, 0, 0x10000, 0x28000, 0x8000);
+	DR_MUSICA();
 	resetCounter(1);
 	D(___243ca0h) = 0;
 	D(___243cdch) = 0;

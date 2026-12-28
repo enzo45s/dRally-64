@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include <malloc.h>
 
 /* stato del motore originale (sound*.c) */
 typedef struct __attribute__((packed)) {
@@ -34,20 +35,25 @@ extern uint32_t ___68910h_offset[32], ___68990h[32], ___68a10h[32], ___68a90h[32
 #define NCH      32          /* fino a 16 di musica + 14 di effetti */
 #define MAX_HZ   96000.0f
 
-/* I campioni si leggono dalla ROM (musrom.c); quelli che suonano in
- * continuazione si tengono in RAM, fino a un tetto. len = campioni propri,
- * wave.len aggiunge il ritorno del ping-pong. */
-typedef struct { waveform_t wave; int8_t *ram; int len, id; char name[12]; } sfx_t;
-#define CACHE (160*1024)
-static sfx_t *sfx;
+/* I campioni stanno sulla ROM (musrom.c). Al caricamento si copiano in un unico
+ * blocco di RAM, che il coprocessore audio legge da solo (waveform.mem): in
+ * gara tutti, nei menu solo una parte. Quelli che restano fuori si leggono dalla
+ * ROM mentre suonano. len = campioni propri, wave.len aggiunge il ritorno del
+ * ping-pong. */
+typedef struct { waveform_t wave; int len, id; char name[12]; } sfx_t;
+#define CACHE_MENU (160*1024)
+#define MARGINE    (300*1024)             /* RAM da lasciare libera in gara */
+#define NSFX 160
+static sfx_t sfx[NSFX];
+static int8_t *blocco;
 static int nsfx, open_;
 uint32_t dr_audio_ticks;                      /* tempo CPU speso per l'audio */
 unsigned dr_audio_vuoti, dr_audio_pausa_ms;   /* diagnostica: coda vuota, pausa massima */
+unsigned dr_audio_ram_kb, dr_audio_rom;       /* campioni in RAM (KB), rimasti su ROM */
 
 /* campioni propri [pos, pos+n) */
 static void get(sfx_t *s, int pos, int8_t *dst, int n){
-    if(s->ram) memcpy(dst, s->ram + pos, n);
-    else dr_mus_fetch(s->id, pos, dst, n);
+    dr_mus_fetch(s->id, pos, dst, n);
 }
 
 /* n campioni della forma d'onda a partire da wpos */
@@ -92,10 +98,19 @@ const uint8_t *dr_rom_get(uint32_t off, int n){
 }
 
 static void apply(void);
+static float voll[NCH], volr[NCH], freq[NCH];   /* ultimi valori passati al mixer */
+
+static void vuoto(void *ctx, samplebuffer_t *sbuf, int wpos, int wlen, bool seeking){
+    while(wlen > 0){
+        int n = wlen > PEZZO ? PEZZO : wlen;
+        memset(samplebuffer_append(sbuf, n), 0, n);
+        wlen -= n;
+    }
+}
 
 /* evento del mixer: il sequencer avanza al campione esatto */
 static int tick(void *ctx){
-    if(SOUND_PLAYING && SOUND_LOADED && Sound.msx.data && sfx){
+    if(SOUND_PLAYING && SOUND_LOADED && Sound.msx.data && nsfx){
         AUDIO_DATA_CB();
         apply();
         static double acc;              /* i decimali si accumulano, come nell'originale */
@@ -112,16 +127,62 @@ void dr_audio_open(void){
     audio_init(OUT_HZ, AUDIO_INIT_LATENCY_MS(120));
     mixer_init(NCH);
     for(int i=0;i<NCH;i++) mixer_ch_set_limits(i, 8, MAX_HZ, 0);
+    /* il mixer alloca il buffer di un canale alla prima nota e non lo libera
+     * piu': lo si fa subito, in fondo alla memoria, e non a meta' di una gara */
+    static waveform_t zitto = { .name = "zitto", .bits = 8, .channels = 1,
+                                .frequency = OUT_HZ, .len = 1024, .read = vuoto };
+    for(int i=0;i<NCH;i++){ mixer_ch_play(i, &zitto); mixer_ch_stop(i); freq[i] = -1; }
     mixer_add_event(0, tick, NULL);
     open_ = 1;
 }
 
 void dr_audio_unload(void){
-    if(!open_ || !sfx) return;
-    for(int i=0;i<NCH;i++) mixer_ch_stop(i);
-    rspq_wait();                        /* l'RSP non deve piu' leggere i buffer */
-    for(int i=0;i<nsfx;i++) free(sfx[i].ram);
-    free(sfx); sfx = NULL; nsfx = 0;
+    if(!open_ || !nsfx) return;
+    for(int i=0;i<NCH;i++){ mixer_ch_stop(i); freq[i] = -1; }
+    rspq_highpri_sync();                /* l'RSP non deve piu' leggere i campioni */
+    rspq_wait();
+    free(blocco); blocco = NULL; nsfx = 0;
+    dr_audio_ram_kb = dr_audio_rom = 0;
+}
+
+/* byte occupati in RAM: i campioni (col ritorno del ping-pong) piu' i 64 che il
+ * mixer legge oltre la fine */
+static int ingombro(sfx_t *s){ return (s->wave.len + MIXER_LOOP_OVERREAD + 15) & ~15; }
+
+static void in_ram(sfx_t *s, int8_t *dst){
+    int len = s->wave.len, loop = s->wave.loop_len;
+    wave_fill(s, dst, 0, len);
+    for(int k=0; k<MIXER_LOOP_OVERREAD; k++)
+        dst[len+k] = loop ? dst[len - loop + k % loop] : 0;
+    s->wave.mem = dst;
+    s->wave.read = NULL;
+}
+
+static void riempi(void){
+    int dr_in_race_memory(void);
+    int tot = 0;
+    for(int i=0;i<nsfx;i++) if(sfx[i].len) tot += ingombro(&sfx[i]);
+    int posto = CACHE_MENU;
+    if(dr_in_race_memory()){
+        heap_stats_t h; sys_get_heap_stats(&h);
+        posto = h.total - h.used - MARGINE;
+    }
+    if(posto > tot) posto = tot;
+    while(posto >= 32*1024 && !(blocco = memalign(16, posto))) posto -= 32*1024;
+    int usati = 0;
+    /* prima gli anelli (motori, strumenti tenuti), poi i corti, poi il resto */
+    for(int giro=0; blocco && giro<3; giro++)
+        for(int i=0;i<nsfx;i++){
+            sfx_t *s = &sfx[i];
+            if(s->wave.mem || !s->len || ingombro(s) > posto - usati) continue;
+            if(giro == 0 && (!s->wave.loop_len || s->len > 20000)) continue;
+            if(giro == 1 && s->len > 4096) continue;
+            in_ram(s, blocco + usati);
+            usati += ingombro(s);
+        }
+    if(usati) data_cache_hit_writeback(blocco, usati);
+    dr_audio_ram_kb = usati / 1024;
+    for(int i=0;i<nsfx;i++) if(sfx[i].len && !sfx[i].wave.mem) dr_audio_rom++;
 }
 
 /* Chiamata dopo il caricamento: una forma d'onda per campione, nello stesso
@@ -130,9 +191,10 @@ void dr_audio_unload(void){
 void dr_audio_load(void){
     if(!open_) return;
     dr_audio_unload();
-    nsfx = dr_mus_count();
-    sfx = calloc(nsfx, sizeof(*sfx));
-    for(int i=0;i<nsfx;i++){
+    int n = dr_mus_count();
+    if(n > NSFX) n = NSFX;
+    memset(sfx, 0, sizeof(sfx));
+    for(int i=0;i<n;i++){
         int len, loop, mode;
         dr_mus_info(i, &len, &loop, &mode);
         if(len <= 0 || loop < 0 || loop > len){ len = 0; loop = 0; mode = 0; }
@@ -150,17 +212,8 @@ void dr_audio_load(void){
         s->wave.read = wave_read;
         s->wave.ctx = s;
     }
-    /* in RAM prima gli anelli (motori, strumenti tenuti), poi i suoni corti */
-    int resta = CACHE;
-    for(int giro=0; giro<2; giro++)
-        for(int i=0;i<nsfx;i++){
-            sfx_t *s = &sfx[i];
-            if(s->ram || !s->len || s->len > resta) continue;
-            if(giro == 0 ? !s->wave.loop_len || s->len > 20000 : s->len > 4096) continue;
-            if(!(s->ram = malloc(s->len))) continue;
-            dr_mus_fetch(i, 0, s->ram, s->len);
-            resta -= s->len;
-        }
+    nsfx = n;
+    riempi();
 }
 
 /* volume e stereo come in PCM_processData */
@@ -175,6 +228,9 @@ static void set_volume(int ch){
     else if(n == 7 || n == 8){ l = r = (v*0x96) >> 8; }
     else { l = (v*pan[16-n]) >> 8; r = (v*pan[n]) >> 8; }
     const float k = 96.0f / (64.0f*256.0f);   /* guadagno delle tabelle originali */
+    /* solo se cambia: ogni chiamata costa e ricomincia la rampa */
+    if(l*k == voll[ch] && r*k == volr[ch]) return;
+    voll[ch] = l*k; volr[ch] = r*k;
     mixer_ch_set_vol(ch, l*k, r*k);
 }
 
@@ -205,7 +261,7 @@ static void apply(void){
     int n = Sound.channels; if(n > NCH) n = NCH;
     for(int ch=0; ch<NCH; ch++){
         int id = ___688d0h_sample_id[ch];
-        if(!SOUND_PLAYING || !sfx || ch >= n || id == 0xffff){
+        if(!SOUND_PLAYING || !nsfx || ch >= n || id == 0xffff){
             if(mixer_ch_playing(ch)) mixer_ch_stop(ch);
             continue;
         }
@@ -220,14 +276,16 @@ static void apply(void){
                 off = s->wave.len - s->wave.loop_len + (off - s->wave.len) % s->wave.loop_len;
             }
             mixer_ch_play(ch, &s->wave);
+            freq[ch] = -1; voll[ch] = -1;
             if(off) mixer_ch_set_pos(ch, off);
         }
         if(!mixer_ch_playing(ch)) continue;
         float hz = ___68990h[ch] * (float)OUT_HZ / 65536.0f;
         if(hz > MAX_HZ) hz = MAX_HZ;
-        mixer_ch_set_freq(ch, hz < 1 ? 1 : hz);
-        set_volume(ch);
-        if(hz < 1) mixer_ch_set_vol(ch, 0, 0);
+        float f = hz < 1 ? 1 : hz;
+        if(f != freq[ch]){ freq[ch] = f; mixer_ch_set_freq(ch, f); }
+        if(hz >= 1) set_volume(ch);
+        else if(voll[ch] || volr[ch]){ voll[ch] = volr[ch] = 0; mixer_ch_set_vol(ch, 0, 0); }
     }
 }
 

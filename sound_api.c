@@ -282,6 +282,7 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 
 	bpa = bpa_open("MUSICS.BPA");
 #if defined(DR_CONSOLE)
+	{ void dr_audio_unload(void); dr_audio_unload(); }
 	dr_mus_clear();
 #endif
 

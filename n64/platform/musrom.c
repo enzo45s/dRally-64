@@ -24,6 +24,9 @@ typedef struct {
 #define MAXS 160
 static smp_t smp[MAXS];
 static int nsmp;
+#define NCP 16384               /* 1 M di campioni XM */
+static uint16_t cps[NCP];
+static int ncp;
 
 /* n byte decifrati dalla posizione j del file che inizia in base */
 static void fetch(uint32_t base, uint32_t j, uint8_t *dst, int n){
@@ -48,7 +51,7 @@ static uint32_t le(uint32_t base, uint32_t j, int bytes){
 }
 
 void dr_mus_clear(void){
-    for(int i=0;i<nsmp;i++) free(smp[i].cp);
+    ncp = 0;
     memset(smp, 0, sizeof(smp));
     nsmp = 0;
 }
@@ -146,8 +149,9 @@ static void xm_sample(uint32_t base, uint32_t data, uint32_t hdr){
 
     /* giro unico sul campione per segnare i valori accumulati */
     int n = size / bps;
-    s->cp = malloc((n/PASSO + 2) * sizeof(uint16_t));
-    if(!s->cp){ s->len = 0; return; }
+    if(ncp + n/PASSO + 2 > NCP){ s->len = 0; return; }
+    s->cp = cps + ncp;
+    ncp += n/PASSO + 2;
     static uint8_t tmp[PASSO*2];
     unsigned v = 0;
     for(int k=0; k<=n; k+=PASSO){

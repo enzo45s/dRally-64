@@ -7,7 +7,16 @@ int SDL_Init(Uint32 f){ return 0; }
 int SDL_InitSubSystem(Uint32 f){ return 0; }
 void SDL_Quit(void){}
 Uint32 SDL_GetTicks(void){ return (Uint32)get_ticks_ms(); }
-void SDL_Delay(Uint32 ms){ wait_ms(ms); }
+void dr_audio_update(void);
+void SDL_Delay(Uint32 ms){
+    uint64_t fine = get_ticks_ms() + ms;
+    do {
+        dr_audio_update();
+        uint64_t ora = get_ticks_ms();
+        if(ora >= fine) break;
+        wait_ms(fine - ora > 5 ? 5 : fine - ora);
+    } while(1);
+}
 const char *SDL_GetError(void){ return "n/d"; }
 void SDL_Log(const char *fmt, ...){
     va_list a; va_start(a, fmt); vprintf(fmt, a); va_end(a); printf("\n");

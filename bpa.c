@@ -190,7 +190,21 @@ void bpa_read(BPA * bpa, __POINTER__ dst){
         if(dst){
             
             //printf("[%s] Extracting ... %12s [%d]\n", bpa->file, bpa_entry_name(bpa), bpa_entry_size(bpa));
+#if defined(DR_CONSOLE)
+            {   /* a pezzi: tra l'uno e l'altro la musica va avanti */
+                void dr_audio_update(void);
+                size_t resta = bpa_entry_size(bpa);
+                char *p = (char *)dst;
+                while(resta){
+                    size_t n = resta > 8192 ? 8192 : resta;
+                    if(fread(p, 1, n, bpa->fd) != n) break;
+                    p += n; resta -= n;
+                    dr_audio_update();
+                }
+            }
+#else
             fread(dst, 1, bpa_entry_size(bpa), bpa->fd);
+#endif
 /*
             FILE * fd = fopen(bpa_entry_name(bpa), "wb");
             fwrite(dst, 1, bpa_entry_size(bpa), fd);

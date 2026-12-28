@@ -14,6 +14,9 @@ void ___623d4h(void);
 __POINTER__ ___3f71ch__allocateMemory(__DWORD__ size){
 
     __POINTER__  p;
+#if defined(DR_CONSOLE)
+    void dr_audio_update(void); dr_audio_update();
+#endif
  
     if(!(p = dRMemory_alloc(size))){
 

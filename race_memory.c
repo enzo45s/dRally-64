@@ -36,16 +36,36 @@
 
 __POINTER__ ___3f71ch__allocateMemory(__DWORD__);
 
+#if defined(DR_CONSOLE)
+/* N64: i blocchi grandi e di misura fissa restano sempre riservati. Chiesti e
+ * liberati a ogni gara, dopo un paio di gare la memoria era a pezzi e non si
+ * trovavano piu' 600 KB di fila. */
+#define FISSO(nome, n) static __BYTE__ nome[(n) + 1024] __attribute__((aligned(16)))
+FISSO(s_243d5c, 0x5f370);
+FISSO(s_back, 0x19400);
+FISSO(s_spins, 4*sizeof(car_spins_t));
+FISSO(s_flames, 0x4b000);
+int dr_race_memory;                 /* 1 da race_alloc a race_free */
+#endif
+
 void race_alloc(void){
 
 	TRX_IMA = ___3f71ch__allocateMemory(TRX_WIDTH*TRX_HEIGHT);
 	TRX_MAS = ___3f71ch__allocateMemory(TRX_WIDTH*TRX_HEIGHT);
 	TRX_VAI = ___3f71ch__allocateMemory(TRX_WIDTH_QTR*TRX_HEIGHT_QTR);
 	TRX_LR1 = ___3f71ch__allocateMemory(TRX_WIDTH_QTR*TRX_HEIGHT_QTR);
+#if defined(DR_CONSOLE)
+	dr_race_memory = 1;
+	___243d5ch = s_243d5c;
+	BACKBUFFER = s_back+0x200;
+	___243d74h = (car_spins_t *)s_spins;
+	GEN_FLA_BPK = s_flames;
+#else
 	___243d5ch = ___3f71ch__allocateMemory(0x5f370);
 	BACKBUFFER = ___3f71ch__allocateMemory(0x19400)+0x200;
 	___243d74h = (car_spins_t *)___3f71ch__allocateMemory(4*sizeof(car_spins_t));
 	GEN_FLA_BPK = ___3f71ch__allocateMemory(0x4b000);
+#endif
 	GEN_LAM_BPK = ___3f71ch__allocateMemory(0x3840);
 	SIDEBOM1_BPK = ___3f71ch__allocateMemory(0x30);
 	DAMSLID_BPK = ___3f71ch__allocateMemory(0x240);
@@ -78,10 +98,14 @@ void race_free(void){
 	dRMemory_free(TRX_MAS);
 	dRMemory_free(TRX_VAI);
 	dRMemory_free(TRX_LR1);
+#if defined(DR_CONSOLE)
+	dr_race_memory = 0;
+#else
 	dRMemory_free(___243d5ch);
 	dRMemory_free(BACKBUFFER-0x200);
 	dRMemory_free((__POINTER__)___243d74h);
 	dRMemory_free(GEN_FLA_BPK);
+#endif
 	dRMemory_free(SIDEBOM1_BPK);
 	dRMemory_free(GEN_LAM_BPK);
 	dRMemory_free(DAMSLID_BPK);
@@ -109,3 +133,7 @@ void race_free(void){
 	dRMemory_free(___243314h);
 	dRMemory_free(___243310h);
 }
+
+#if defined(DR_CONSOLE)
+int dr_in_race_memory(void){ return dr_race_memory; }
+#endif

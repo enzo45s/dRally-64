@@ -11,6 +11,7 @@ int __real_fclose(FILE *f);
 
 #define NFILES 16
 #define CAP (8*1024)   /* salvataggi e DR.CFG stanno in 4 KB; erano 64 KB a file */
+static char buffers[NFILES][CAP] __attribute__((aligned(8)));
 static struct { char name[64]; char *data; size_t len; FILE *open; int writing; } ram[NFILES];
 
 /* SRAM da 32 KB: 8 posti da 0x900 byte e, dopo, la configurazione (0x1000).
@@ -73,7 +74,7 @@ int dr_storage_init(void){
         if(h.magic != MAGIC || h.len == 0 || h.len > size - sizeof(h)) continue;
         if(checksum(image + sizeof(h), h.len) != h.sum) continue;
         for(int i=0;i<NFILES;i++) if(!ram[i].data){
-            ram[i].data = malloc(CAP); strcpy(ram[i].name, save_name(k));
+            ram[i].data = buffers[i]; strcpy(ram[i].name, save_name(k));
             memcpy(ram[i].data, image + sizeof(h), h.len); ram[i].len = h.len;
             found++; break;
         }
@@ -108,7 +109,7 @@ FILE *__wrap_fopen(const char *name, const char *mode){
     if(mode[0]=='w'){
         for(int k=0; i<0 && k<NFILES; k++) if(!ram[k].data) i = k;
         if(i<0 || strlen(name) >= sizeof(ram[0].name)){ errno = ENOSPC; return NULL; }
-        if(!ram[i].data){ ram[i].data = malloc(CAP); strcpy(ram[i].name, name); }
+        if(!ram[i].data){ ram[i].data = buffers[i]; strcpy(ram[i].name, name); }
         ram[i].len = 0; ram[i].writing = 1;
         return ram[i].open = fmemopen(ram[i].data, CAP, "w+");
     }

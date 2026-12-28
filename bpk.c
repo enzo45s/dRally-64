@@ -171,6 +171,9 @@ static __DWORD__ __bpk_decode4(__DWORD__ size, __DWORD__ offset, __POINTER__ dst
 }
 
 void bpk_decode2(__POINTER__ dst, __POINTER__ src){
+#if defined(DR_CONSOLE)
+    void dr_audio_update(void); dr_audio_update();
+#endif
 
     __bpk_decode4(0, 0, dst, src);
 }
