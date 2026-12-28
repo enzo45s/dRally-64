@@ -6,64 +6,69 @@
 	extern __POINTER__ BACKBUFFER;
 	extern __BYTE__ * VGA13_ACTIVESCREEN;
 
-// DRUGGED
+// DRUGGED (effetto fungo)
+/* Riscrittura con lo stesso risultato byte per byte: le globali stanno in
+ * variabili locali e i pixel si copiano senza scambiare i byte. */
+typedef struct __attribute__((packed, may_alias)) { __WORD__ v; } px2;
+
 void race___454ach(void){
 
-	__DWORD__ 	eax, ebx, ecx, edi, esi;
-	int 	i, j, k, l, m, n;
-
+	__DWORD__ 	ebx, ecx, esi, col, row, step;
+	int 		i, j, k, l, m, n, edi;
 
 	D(___196e68h) += 3;
 	D(___196e68h) %= 360;
 
-	n = -1;
-	while(++n < 0xc8) memcpy(VGA13_ACTIVESCREEN+0x140*n, BACKBUFFER+0x200*n+0x60, CURRENT_VIEWPORT_X);
+	const __DWORD__ phase = D(___196e68h);
+	const int *const tab = ___243314h;
+	const int vx = CURRENT_VIEWPORT_X;
+	__BYTE__ *const screen = VGA13_ACTIVESCREEN;
+	const __BYTE__ *const back = BACKBUFFER+0x60;
 
-	m = D(___196e68h);
+	n = -1;
+	while(++n < 0xc8) memcpy(screen+0x140*n, back+0x200*n, vx);
+
+	k = (0x140-vx)/2;
+	step = 2*(tab[phase+125]+2000);
+	const int dm = 2*(tab[2*phase]+2000);
+
+	m = phase;
 	j = -1;
 	while(++j < 100){
 
-		m += 2*(___243314h[2*D(___196e68h)]+2000);
+		m += dm;
 		m %= 0x5a000;
-		
-		ebx = D(___196e68h)+0x4b;
-		ecx = 0x100*___243314h[2*D(___196e68h)+j+1];
 
-		k = (0x140-CURRENT_VIEWPORT_X)/2;
+		ebx = phase+0x4b;
+		ecx = 0x100*tab[2*phase+j+1];
+
+		__BYTE__ *dst = screen+0x280*j+vx;
 
 		i = -1;
 		while(++i < k){
 
-			ebx++;
-			ebx %= 360;
+			if(++ebx >= 360) ebx %= 360;
 
-			esi = 0x100*___243314h[ebx]+m;
-			l = ___243314h[((int)esi>>0xa)+360]>>7;
-			edi = ___243314h[((int)ecx>>0xa)+360]>>8;
-			eax = edi+CURRENT_VIEWPORT_X+2*i;
+			esi = 0x100*tab[ebx]+m;
+			l = tab[((int)esi>>0xa)+360]>>7;
+			edi = tab[((int)ecx>>0xa)+360]>>8;
+			col = edi+vx+2*i;
 
-			ecx += 2*(___243314h[D(___196e68h)+125]+2000);
+			ecx += step;
 			ecx %= 0x5a000;
 
-			if(((int)eax < CURRENT_VIEWPORT_X)||((int)eax >= 0x13f)){
+			row = l+2*j;
 
-				W(VGA13_ACTIVESCREEN+2*(0x140*j+i)+CURRENT_VIEWPORT_X) = 0;
-				W(VGA13_ACTIVESCREEN+2*(0x140*j+i)+CURRENT_VIEWPORT_X+0x140) = 0;
+			if(((int)col < vx)||((int)col >= 0x13f)||((int)row < 0)||((int)row >= 0xc7)){
+
+				((px2 *)(dst+2*i))->v = 0;
+				((px2 *)(dst+2*i+0x140))->v = 0;
 			}
 			else {
 
-				eax = l+2*j;
-
-				if(((int)eax < 0)||((int)eax >= 0xc7)){
-
-					W(VGA13_ACTIVESCREEN+2*(0x140*j+i)+CURRENT_VIEWPORT_X) = 0;
-					W(VGA13_ACTIVESCREEN+2*(0x140*j+i)+CURRENT_VIEWPORT_X+0x140) = 0;
-				}
-				else {
-
-					W(VGA13_ACTIVESCREEN+2*(0x140*j+i)+CURRENT_VIEWPORT_X) = W(BACKBUFFER+0x60+0x200*eax+CURRENT_VIEWPORT_X+2*i+(int)edi);
-					W(VGA13_ACTIVESCREEN+2*(0x140*j+i)+CURRENT_VIEWPORT_X+0x140) = W(BACKBUFFER+0x60+0x200*eax+CURRENT_VIEWPORT_X+2*i+(int)edi+0x200);
-				}
+				const __BYTE__ *src = back+0x200*(int)row+vx+2*i+edi;
+				((px2 *)(dst+2*i))->v = ((const px2 *)src)->v;
+				((px2 *)(dst+2*i+0x140))->v = ((const px2 *)(src+0x200))->v;
 			}
 		}
 	}

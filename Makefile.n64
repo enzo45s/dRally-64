@@ -17,7 +17,8 @@ $(BUILD_DIR)/drally.dfs: $(ASSETS)
 $(BUILD_DIR)/drally.dfs: N64_MKDFS_ROOT := n64/filesystem
 $(BUILD_DIR)/drally.elf: $(OBJS)
 drally.z64: N64_ROM_TITLE = "dRally"
-drally.z64: N64_LDFLAGS += --wrap fopen --wrap fclose --wrap exit --wrap memcpy --wrap memset
+drally.z64: N64_ROM_SAVETYPE = sram256k
+drally.z64: N64_LDFLAGS += --wrap fopen --wrap fclose --wrap exit
 drally.z64: $(BUILD_DIR)/drally.dfs
 
 clean:

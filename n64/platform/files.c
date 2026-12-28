@@ -1,4 +1,5 @@
-/* fopen del gioco: lettura da DragonFS, scrittura in RAM (persa allo spegnimento). */
+/* fopen del gioco: lettura da DragonFS, scrittura in RAM. Salvataggi (DR.SG0-7)
+ * e configurazione (DR.CFG) vengono copiati anche nella SRAM della cartuccia. */
 #include <libdragon.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +12,67 @@ int __real_fclose(FILE *f);
 #define NFILES 16
 #define CAP (64*1024)
 static struct { char name[64]; char *data; size_t len; FILE *open; int writing; } ram[NFILES];
+
+/* SRAM da 32 KB: 8 posti da 0x900 byte e, dopo, la configurazione (0x1000).
+ * Ogni regione: intestazione di 16 byte + dati. */
+#define MAGIC 0x44525356u   /* "DRSV" */
+#define NSAVE 9
+typedef struct { uint32_t magic, len, sum, pad; } head_t;
+static uint8_t image[0x1000] __attribute__((aligned(16)));
+static int sram_ok;
+
+static void region(int k, size_t *off, size_t *size){
+    *off = k < 8 ? k * 0x900 : 8 * 0x900;
+    *size = k < 8 ? 0x900 : 0x1000;
+}
+static const char *save_name(int k){
+    static char n[8];
+    if(k == 8) return "DR.CFG";
+    snprintf(n, sizeof(n), "DR.SG%d", k);
+    return n;
+}
+static uint32_t checksum(const uint8_t *p, size_t n){
+    uint32_t h = 2166136261u;
+    while(n--) h = (h ^ *p++) * 16777619u;
+    return h;
+}
+static int find(const char *name);
+
+/* All'avvio: legge la SRAM. Ritorna il numero di file trovati, -1 se non c'e'. */
+int dr_storage_init(void){
+    sram_init();
+    sram_ok = sram_detect() > 0;
+    if(!sram_ok) return -1;
+    int found = 0;
+    for(int k=0; k<NSAVE; k++){
+        size_t off, size; region(k, &off, &size);
+        sram_read(image, off, size);
+        head_t h; memcpy(&h, image, sizeof(h));
+        if(h.magic != MAGIC || h.len == 0 || h.len > size - sizeof(h)) continue;
+        if(checksum(image + sizeof(h), h.len) != h.sum) continue;
+        for(int i=0;i<NFILES;i++) if(!ram[i].data){
+            ram[i].data = malloc(CAP); strcpy(ram[i].name, save_name(k));
+            memcpy(ram[i].data, image + sizeof(h), h.len); ram[i].len = h.len;
+            found++; break;
+        }
+    }
+    return found;
+}
+
+static void store(int i){
+    if(!sram_ok) return;
+    for(int k=0; k<NSAVE; k++){
+        if(strcmp(ram[i].name, save_name(k))) continue;
+        size_t off, size; region(k, &off, &size);
+        if(ram[i].len > size - sizeof(head_t)){ printf("SRAM: %s troppo grande\n", ram[i].name); return; }
+        head_t h = { MAGIC, ram[i].len, checksum((uint8_t *)ram[i].data, ram[i].len), 0 };
+        memset(image, 0, size);
+        memcpy(image, &h, sizeof(h));
+        memcpy(image + sizeof(h), ram[i].data, ram[i].len);
+        sram_write(image, off, size);
+        return;
+    }
+}
 
 static int find(const char *name){
     for(int i=0;i<NFILES;i++) if(ram[i].data && !strcmp(ram[i].name, name)) return i;
@@ -39,10 +101,13 @@ FILE *__wrap_fopen(const char *name, const char *mode){
 }
 
 int __wrap_fclose(FILE *f){
-    for(int i=0;i<NFILES;i++) if(ram[i].open == f){
-        if(ram[i].writing){ fseek(f, 0, SEEK_END); long n = ftell(f); ram[i].len = n>0 ? n : 0; }
-        ram[i].open = NULL;
-        break;
-    }
-    return __real_fclose(f);
+    int i = 0;
+    while(i<NFILES && ram[i].open != f) i++;
+    if(i == NFILES) return __real_fclose(f);
+    int writing = ram[i].writing;
+    if(writing){ fseek(f, 0, SEEK_END); long n = ftell(f); ram[i].len = n>0 ? n : 0; }
+    ram[i].open = NULL; ram[i].writing = 0;
+    int r = __real_fclose(f);       /* prima chiude: i dati arrivano nel buffer */
+    if(writing) store(i);
+    return r;
 }

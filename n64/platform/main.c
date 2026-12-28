@@ -58,13 +58,15 @@ static void watchdog(int ovfl){
 
 void __wrap_exit(int code){ dr_dump("Il gioco e' uscito", 0); while(1){} }
 
+int dr_storage_init(void);
+
 static void boot_screen(void){
     static const char *files[] = { "ENGINE.BPA","IBFILES.BPA","MENU.BPA","MUSICS.BPA",
         "TR0.BPA","TR1.BPA","TR2.BPA","TR3.BPA","TR4.BPA","TR5.BPA","TR6.BPA","TR7.BPA",
         "TR8.BPA","TR9.BPA","CINEM/SANIM.HAF","CINEM/ENDANI.HAF","CINEM/ENDANI0.HAF" };
     console_init(); console_set_render_mode(RENDER_MANUAL);
     console_clear();
-    printf("dRally N64 - diagnostica 13\n\n");
+    printf("dRally N64 - diagnostica 14\n\n");
     int missing = 0;
     for(int i=0;i<17;i++){
         char path[64]; snprintf(path, sizeof(path), "rom:/%s", files[i]);
@@ -72,6 +74,9 @@ static void boot_screen(void){
         if(f){ fseek(f, 0, SEEK_END); n = ftell(f); fclose(f); } else missing++;
         printf("%-18s %ld\n", files[i], n);
     }
+    int saves = dr_storage_init();
+    if(saves < 0) printf("\nSRAM: NON rilevata (niente salvataggi)");
+    else printf("\nSRAM: ok, file salvati: %d", saves);
     printf("\nmancanti: %d\nPremi A per avviare il gioco.\n", missing);
     console_render();
     while(1){ joypad_poll(); if(joypad_get_buttons_pressed(JOYPAD_PORT_1).a) break; wait_ms(20); }

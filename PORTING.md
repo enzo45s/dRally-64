@@ -7,7 +7,7 @@
 | Test endianness su N64 | OK, 0 errori |
 | ROM `drally.z64` | si collega; **mai eseguita** |
 | Audio | muto |
-| Salvataggi e configurazione | solo in RAM, persi allo spegnimento |
+| Salvataggi e configurazione | in SRAM da 32 KB (logica provata su PC, da verificare su console) |
 
 ## Compilare la ROM
 1. Copiare gli asset (CINEM/ e *.BPA, nomi maiuscoli) in `n64/filesystem/`.
@@ -81,3 +81,8 @@ Schermata iniziale con controllo file (A per partire). Dopo 30 s di schermo nero
 Ogni riga "misaligned address" e' un possibile blocco su N64.
 
 `python3 n64/type_audit.py`: variabili extern con dimensione incoerente (devono restare solo array/byte innocui: 9).
+
+## Salvataggi
+SRAM 256 kbit: 8 posti (0x900 byte l'uno, il posto 7 e' il salvataggio rapido) e
+`DR.CFG` a 0x4800. Ogni regione ha intestazione e somma di controllo
+(`n64/platform/files.c`). La schermata iniziale dice se la SRAM e' rilevata.
