@@ -142,6 +142,10 @@ static __DWORD__ __bpk_decode4(__DWORD__ size, __DWORD__ offset, __POINTER__ dst
 
 	while(!EOD){
 
+#if defined(DR_CONSOLE)
+		/* le immagini grandi richiedono centinaia di ms: la musica va avanti */
+		{ static unsigned k; if(!(++k & 511)){ void dr_audio_update(void); dr_audio_update(); } }
+#endif
 		code = __bpk_readcode();
 
 		if(code == 0x100) return bytes_out_cnt;

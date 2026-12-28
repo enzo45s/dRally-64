@@ -53,6 +53,15 @@ void dr_zona_stato(unsigned *, unsigned *);
 static int nsfx, open_;
 uint32_t dr_audio_ticks;                      /* tempo CPU speso per l'audio */
 unsigned dr_audio_vuoti, dr_audio_pausa_ms;   /* diagnostica: coda vuota, pausa massima */
+/* caricamento della gara: pausa massima con la musica dei menu, durata del
+ * cambio di musica */
+unsigned dr_carico_pausa_ms, dr_carico_cambio_ms;
+static uint32_t cambio_da;
+void dr_carico(int passo){
+    if(passo == 0) dr_audio_pausa_ms = 0;
+    else if(passo == 1){ dr_carico_pausa_ms = dr_audio_pausa_ms; cambio_da = get_ticks_ms(); }
+    else dr_carico_cambio_ms = get_ticks_ms() - cambio_da;
+}
 unsigned dr_audio_ram_kb, dr_audio_rom;       /* campioni in RAM (KB), rimasti su ROM */
 
 /* campioni propri [pos, pos+n) */
