@@ -201,7 +201,6 @@ static void helper_screen_size(void){
  * Keyboard" (menu 6), con 8 righe. */
 #include "dr_pad.h"
 int ___1f094h_cdecl(const char *);
-void ___1f6e4h(void);
 
 static void controls_row(int r, const char *nome, const char *tasto){
 	char *out = (char *)___1866b8h + 6*450 + 50*r;
@@ -224,7 +223,6 @@ static void helper_controls(void){
 	D(___185a5ch+6*0x1c+0x14) = 26 + 28*(DR_AZIONI + 2);	/* altezza */
 	D(___185a5ch+6*0x1c+0x18) = 0;							/* riga scelta */
 	for(i=0;i<9;i++) ___185b58h[6*9+i] = i < DR_AZIONI + 2;
-	___1f6e4h();
 
 	while(D(___196a84h) == 0){
 

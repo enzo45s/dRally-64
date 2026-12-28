@@ -216,7 +216,12 @@ void CONFIG_READ(void){
         ___1a1140h.horn = SDL_SwapLE32(cfg->kb_horn);
         ___1a1164h_gp_accelerate = SDL_SwapLE32(cfg->gp_accelerate);
 #if defined(DR_CONSOLE)
-        { void dr_bind_unpack(uint32_t); dr_bind_unpack(SDL_SwapLE32(cfg->gp_accelerate)); }
+        {   /* il campo contiene i tasti di gara: la variabile del vecchio
+             * joystick PC deve restare un indice valido, altri la leggono */
+            void dr_bind_unpack(uint32_t);
+            dr_bind_unpack(SDL_SwapLE32(cfg->gp_accelerate));
+            ___1a1164h_gp_accelerate = B(___199f42h);
+        }
 #endif
         ___1a113ch_gp_brake = SDL_SwapLE32(cfg->gp_brake);
         ___1a1110h_gp_steer_left = SDL_SwapLE32(cfg->gp_steer_left);
