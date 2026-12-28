@@ -69,7 +69,7 @@ void ___67bbch(void){
             isd_length = (isd_end_p-isd_p+2)/2;
 
             m = -1;
-            while(++m < isd_length) ((__BYTE__ *)isd_p)[m] = (((__WORD__ *)isd_p)[m]>>8)^0x80;
+            while(++m < isd_length) ((__BYTE__ *)isd_p)[m] = (W(isd_p+2*m)>>8)^0x80;
 
             isd_end_p = isd_p+(isd_end_p-isd_p)/2;
             isd_loop_p = isd_p+(isd_loop_p-isd_p)/2;

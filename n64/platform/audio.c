@@ -1,0 +1,138 @@
+/* Effetti sonori: il gioco tiene lo stato dei suoi canali (campione, tono,
+ * volume, posizione stereo) e qui lo si gira al mixer di libdragon, che missa
+ * sull'RSP. Il mixer software originale (sound_cb.c) non viene eseguito.
+ * La musica (S3M) non c'e' ancora. */
+#include <libdragon.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+
+/* stato del motore originale (sound*.c) */
+typedef struct __attribute__((packed)) {
+    uint8_t *start_p, *end_p, *loopstart_p, *loopend_p; uint8_t flags;
+} sampledata_t;
+typedef struct __attribute__((packed)) {
+    int n_samples, n_msx_samples, n_sfx_samples;
+    uint8_t *header_alloc, *data_alloc, *write_p;
+    sampledata_t *samples; int *samples_volume, *samples_frequency;
+} samplelib_t;
+typedef struct __attribute__((packed)) { int type, channels, samples; uint8_t *data; uint32_t size; } sound_mod_t;
+typedef struct __attribute__((packed)) { int channels; sound_mod_t msx, sfx; } sound_t;
+extern samplelib_t SampleLib;
+extern sound_t Sound;
+extern uint8_t SOUND_PLAYING;
+extern uint16_t ___688d0h_sample_id[32];
+extern uint32_t ___68910h_offset[32], ___68990h[32], ___68a10h[32], ___68a90h[32], ___68bb0h[32];
+
+#define OUT_HZ   22050      /* la frequenza per cui sono calcolati i toni */
+#define NCH      16
+#define MAX_HZ   96000.0f
+
+typedef struct { waveform_t wave; int8_t *pcm; char name[12]; } sfx_t;
+static sfx_t *sfx;
+static int nsfx, open_;
+
+static void wave_read(void *ctx, samplebuffer_t *sbuf, int wpos, int wlen, bool seeking){
+    sfx_t *s = ctx;
+    int8_t *dst = samplebuffer_append(sbuf, wlen);
+    int n = s->wave.len - wpos;
+    if(n > wlen) n = wlen;
+    if(n < 0) n = 0;
+    memcpy(dst, s->pcm + wpos, n);
+    if(n < wlen) memset(dst + n, 0, wlen - n);
+}
+
+void dr_audio_open(void){
+    if(open_) return;
+    audio_init(OUT_HZ, AUDIO_INIT_LATENCY_MS(100));
+    mixer_init(NCH);
+    for(int i=0;i<NCH;i++) mixer_ch_set_limits(i, 8, MAX_HZ, 0);
+    open_ = 1;
+}
+
+void dr_audio_unload(void){
+    if(!open_ || !sfx) return;
+    for(int i=0;i<NCH;i++) mixer_ch_stop(i);
+    rspq_wait();                        /* l'RSP non deve piu' leggere i buffer */
+    for(int i=0;i<nsfx;i++) free(sfx[i].pcm);
+    free(sfx); sfx = NULL; nsfx = 0;
+}
+
+/* Chiamata dopo il caricamento: una forma d'onda per campione. I campioni del
+ * gioco sono a 8 bit senza segno; il ping-pong viene srotolato in un anello. */
+void dr_audio_load(void){
+    if(!open_) return;
+    dr_audio_unload();
+    nsfx = SampleLib.n_samples;
+    sfx = calloc(nsfx, sizeof(*sfx));
+    for(int i=0;i<nsfx;i++){
+        sampledata_t *d = &SampleLib.samples[i];
+        int mode = d->flags & 3;
+        int len = d->end_p - d->start_p + (mode ? 0 : 1);
+        int loop = mode ? d->loopend_p - d->loopstart_p : 0;
+        if(len <= 0 || loop < 0 || loop > len){ len = 1; loop = 0; mode = 0; }
+        int extra = mode >= 2 ? loop : 0;
+        int8_t *pcm = malloc(len + extra);
+        for(int k=0;k<len;k++) pcm[k] = d->start_p[k] ^ 0x80;
+        for(int k=0;k<extra;k++) pcm[len+k] = pcm[len-1-k];
+        sfx_t *s = &sfx[i];
+        s->pcm = pcm;
+        snprintf(s->name, sizeof(s->name), "sfx%d", i);
+        s->wave.name = s->name;
+        s->wave.bits = 8;
+        s->wave.channels = 1;
+        s->wave.frequency = OUT_HZ;
+        s->wave.len = len + extra;
+        s->wave.loop_len = loop ? loop + extra : 0;
+        s->wave.read = wave_read;
+        s->wave.ctx = s;
+    }
+}
+
+/* volume e stereo come in PCM_processData */
+static void set_volume(int ch){
+    static const uint8_t pan[16] = {0xff,0xf3,0xe6,0xd8,0xc9,0xb9,0xa8,0x96,0x96,0x84,0x71,0x5d,0x48,0x32,0x1b,0};
+    uint32_t v = (uint32_t)(((uint64_t)___68a10h[ch] * ___68bb0h[ch]) >> 16) >> 9;
+    if(v > 128) v = 128;
+    int n = (___68a90h[ch] >> 12) & 0xf;
+    int l, r;
+    if(n == 0){ l = 0; r = v; }
+    else if(n == 15){ l = v; r = 0; }
+    else if(n == 7 || n == 8){ l = r = (v*0x96) >> 8; }
+    else { l = (v*pan[16-n]) >> 8; r = (v*pan[n]) >> 8; }
+    const float k = 96.0f / (64.0f*256.0f);   /* guadagno delle tabelle originali */
+    mixer_ch_set_vol(ch, l*k, r*k);
+}
+
+/* Da chiamare spesso: allinea il mixer allo stato del gioco e produce audio. */
+void dr_audio_update(void){
+    if(!open_) return;
+    int n = Sound.channels; if(n > NCH) n = NCH;
+    for(int ch=0; ch<NCH; ch++){
+        int id = ___688d0h_sample_id[ch];
+        if(!SOUND_PLAYING || !sfx || ch >= n || id == 0xffff){
+            if(mixer_ch_playing(ch)) mixer_ch_stop(ch);
+            continue;
+        }
+        if(id){                                 /* nuovo suono richiesto */
+            ___688d0h_sample_id[ch] = 0;
+            uint32_t off = ___68910h_offset[ch];
+            ___68910h_offset[ch] = 0;
+            if(id > nsfx){ mixer_ch_stop(ch); continue; }
+            sfx_t *s = &sfx[id-1];
+            if(off >= (uint32_t)s->wave.len){
+                if(!s->wave.loop_len){ mixer_ch_stop(ch); continue; }
+                off = s->wave.len - s->wave.loop_len + (off - s->wave.len) % s->wave.loop_len;
+            }
+            mixer_ch_play(ch, &s->wave);
+            if(off) mixer_ch_set_pos(ch, off);
+        }
+        if(!mixer_ch_playing(ch)) continue;
+        float hz = ___68990h[ch] * (float)OUT_HZ / 65536.0f;
+        if(hz > MAX_HZ) hz = MAX_HZ;
+        mixer_ch_set_freq(ch, hz < 1 ? 1 : hz);
+        set_volume(ch);
+        if(hz < 1) mixer_ch_set_vol(ch, 0, 0);
+    }
+    mixer_try_play();
+}

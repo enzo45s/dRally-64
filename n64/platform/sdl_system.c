@@ -158,6 +158,7 @@ int SDL_PollEvent(SDL_Event *e){
 
 SDL_AudioDeviceID SDL_OpenAudioDevice(const char *d,int cap,const SDL_AudioSpec *want,SDL_AudioSpec *got,int allow){
     if(got && want) *got = *want;
+    void dr_audio_open(void); dr_audio_open();
     return 1;
 }
 void SDL_PauseAudioDevice(SDL_AudioDeviceID d,int p){}

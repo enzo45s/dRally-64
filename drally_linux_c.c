@@ -73,6 +73,7 @@ unsigned int __GET_FRAME_COUNTER(void){
 
 	IO_Loop();
 	while(n--) IRQ0_TimerISR();
+	{ void dr_audio_update(void); dr_audio_update(); }
 
 	return INT8_FRAME_COUNTER;
 }

@@ -147,6 +147,9 @@ void ___685a4h_createPlanes_cdecl(void){
 	int 	i, j, k, l, m, n, u, v, ___688c8h;
 	
 
+#if defined(DR_CONSOLE)
+	return;		/* le tabelle servono solo al mixer software */
+#endif
 	if(SOUND&&!SOUND_PLANES){
 
 		___688c8h = (24*VOLUME_MAX)/25;		//? 100;

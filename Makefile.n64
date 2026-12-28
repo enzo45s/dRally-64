@@ -7,7 +7,7 @@ SRCS := $(GAME_SRCS) $(wildcard n64/platform/*.c)
 OBJS := $(SRCS:%.c=$(BUILD_DIR)/%.o)
 ASSETS := $(wildcard n64/filesystem/* n64/filesystem/*/*)
 
-N64_CFLAGS := $(filter-out -Werror,$(N64_CFLAGS)) -In64/compat -DDR_LETTERBOX -DDR_CONSOLE -DDR_NO_AUDIO -DDR_NO_RETRACE_WAIT -DDR_INLINE_MATH -O3 \
+N64_CFLAGS := $(filter-out -Werror,$(N64_CFLAGS)) -In64/compat -DDR_LETTERBOX -DDR_CONSOLE -DDR_NO_RETRACE_WAIT -DDR_INLINE_MATH -O3 \
               -fno-strict-aliasing -fwrapv \
               -Wno-incompatible-pointer-types
 $(BUILD_DIR)/drally.o: N64_CFLAGS += -Dmain=drally_main

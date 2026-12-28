@@ -226,6 +226,9 @@ void dRally_Sound_release(void){
 
 	dRally_Sound_stop();
 
+#if defined(DR_CONSOLE)
+	{ void dr_audio_unload(void); dr_audio_unload(); }
+#endif
 	if(SOUND_LOADED){
 
 		if(Sound.msx.data){
@@ -258,11 +261,6 @@ __BYTE__ * S3M_getHeaderOrderList(s3m_t * s3m);
 
 void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, const char * sfx_f, __DWORD__ num_ch){
 
-#if defined(DR_NO_AUDIO)
-	/* N64: audio ancora da riscrivere; SOUND_LOADED resta 0. */
-	return;
-#endif
-
     int		n, size_s3m, size_xm;
 	s3m_t *	musics_s3m;
 	xm_t *	effects_xm;
@@ -275,6 +273,13 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 
 	bpa = bpa_open("MUSICS.BPA");
 
+#if defined(DR_CONSOLE)
+	/* N64: per ora solo gli effetti, la musica non viene caricata */
+	(void)msx_f;
+	musics_s3m = (s3m_t *)0;
+	size_s3m = 0;
+	if(0){
+#endif
 	bpa_search(bpa, msx_f);
 	if((size_s3m = bpa_entry_size(bpa)) == 0){
         
@@ -316,6 +321,10 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 			pcm->c2spd = SDL_SwapLE32(pcm->c2spd);
 		}
 	}
+
+#if defined(DR_CONSOLE)
+	}
+#endif
 
 	bpa_search(bpa, sfx_f);
 	if((size_xm = bpa_entry_size(bpa)) == 0){
@@ -362,12 +371,6 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 				samp->size = SDL_SwapLE32(samp->size);
 				samp->loop_start = SDL_SwapLE32(samp->loop_start);
 				samp->loop_length = SDL_SwapLE32(samp->loop_length);
-				if (samp->type & 0x10) {
-					__WORD__* data = (__WORD__*)XM_getInstrumentSamplesData(inst);
-					for (int j = 0; j < samp->size / 2; j++) {
-						data[j] = SDL_SwapLE16(data[j]);
-					}
-				}
 			}
 		}
 	}
@@ -376,6 +379,9 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 
 	dRAudio_load(musics_s3m, size_s3m, effects_xm, size_xm, num_ch);
 
+#if defined(DR_CONSOLE)
+	{ void dr_audio_load(void); dr_audio_load(); }
+#endif
 	MASTER_VOLUME = MSX_VOLUME = SFX_VOLUME = 0x10000;
 	___65788h_updateVolume_cdecl();
 	dRally_System_addExitCallback(dRally_Sound_release);

@@ -70,8 +70,8 @@ static void ___7569ch_cdecl(__POINTER__ smpl_d, xm_sample_t * smpl_h, __DWORD__ 
 
 			while(++n < (smpl_h->size/2)){
 
-				old += ((__WORD__ *)smpl_d)[n];
-				((__WORD__ *)smpl_d)[n] = old;
+				old += W(smpl_d+2*n);
+				W(smpl_d+2*n) = old;
 			}
 		}
 		else {				//	8-bit samples

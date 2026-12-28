@@ -62,6 +62,7 @@ void dr_video_direct(const void *p, int pitch){ direct = p; direct_pitch = pitch
 void dr_video_wait(void){ if(mode_w) rspq_wait(); }
 
 void SDL_RenderPresent(SDL_Renderer *r){
+    void dr_audio_update(void); dr_audio_update();
     SDL_Surface *s = pending;
     if(!s) return;
     set_mode();
