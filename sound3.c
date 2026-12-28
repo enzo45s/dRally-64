@@ -60,7 +60,6 @@ void SampleLib_addSample(__POINTER__, __POINTER__, __POINTER__, __POINTER__, __D
 
 #if defined(DR_CONSOLE)
 void dr_mus_add(unsigned int, unsigned int, unsigned int, unsigned int, int);
-void dr_mus_clear(void);
 #endif
 
 static void ___71608h_cdecl(s3m_t * s3m, __DWORD__ ins_n){
@@ -130,9 +129,6 @@ void ___716fch(sound_mod_t * smod){
         if(lo_p < tmp_p) lo_p = tmp_p;
     }
 
-#if defined(DR_CONSOLE)
-    dr_mus_clear();
-#endif
     // instruments
     n = -1;
     while(++n < s3m->instrumentCount){

@@ -263,6 +263,8 @@ void ___42944h(const char *err);
 #if defined(DR_CONSOLE)
 long bpa_entry_offset(BPA * bpa);
 void *dr_s3m_load(unsigned int off, unsigned int total, int *size);
+void *dr_xm_header(unsigned int off, unsigned int size);
+void dr_mus_clear(void);
 #endif
 __BYTE__ * S3M_getHeaderOrderList(s3m_t * s3m);
 
@@ -279,6 +281,9 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 	dRally_Sound_release();
 
 	bpa = bpa_open("MUSICS.BPA");
+#if defined(DR_CONSOLE)
+	dr_mus_clear();
+#endif
 
 	bpa_search(bpa, msx_f);
 	if((size_s3m = bpa_entry_size(bpa)) == 0){
@@ -338,10 +343,17 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 		bpa_close(bpa);
         ___42944h(err);
     }
+#if defined(DR_CONSOLE)
+	/* N64: in RAM solo l'intestazione; i campioni restano in ROM */
+	else if((effects_xm = (xm_t *)dr_xm_header(bpa_entry_offset(bpa), sizeof(xm_t))) != (xm_t *)0){
+
+		size_xm = sizeof(xm_t);
+#else
 	else if((effects_xm = (xm_t *)dRMemory_alloc(size_xm)) != (xm_t *)0){
 
 		bpa_read(bpa, (__POINTER__)effects_xm);
 		dREncryption_decodeCMF((__POINTER__)effects_xm, size_xm);
+#endif
 		effects_xm->version = SDL_SwapLE16(effects_xm->version);
 		effects_xm->headerSize = SDL_SwapLE32(effects_xm->headerSize);
 		effects_xm->songLength = SDL_SwapLE16(effects_xm->songLength);
@@ -355,6 +367,7 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 		if(strncmp(effects_xm->id, "Extended Module: ", 0x11)) ___58b20h(0x28, sfx_f);
 		if(effects_xm->sig1 != 0x1a) ___58b20h(0x28, sfx_f);
 		if(effects_xm->version < 0x104) ___58b20h(0x28, sfx_f);
+#if !defined(DR_CONSOLE)
 		for (int i = 0; i < effects_xm->patterns; i++) {
 			xm_pattern_t* pattern = XM_getPattern(effects_xm, i);
 			pattern->header_size = SDL_SwapLE32(pattern->header_size);
@@ -374,6 +387,7 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 				samp->loop_length = SDL_SwapLE32(samp->loop_length);
 			}
 		}
+#endif
 	}
 
 	bpa_close(bpa);

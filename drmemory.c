@@ -50,7 +50,18 @@ __POINTER__ dRMemory_alloc(size_t size){
         size++;
     }
 
-    if((alloc = malloc(size)) != (__POINTER__)0){
+#if defined(DR_CONSOLE)
+	/* N64: se la memoria finisce fermarsi, non restituire un blocco vecchio */
+	if(!(alloc = malloc(size))){
+		void dr_dump(const char *, unsigned int);
+		static char msg[48];
+		snprintf(msg, sizeof(msg), "Memoria finita: servivano %u byte", (unsigned)size);
+		dr_dump(msg, 0);
+	}
+	else {
+#else
+	if((alloc = malloc(size)) != (__POINTER__)0){
+#endif
 
         ptr[n].linear = alloc;
         ptr[n].nbytes = size;

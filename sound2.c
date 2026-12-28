@@ -100,6 +100,32 @@ void ___75840h(sound_mod_t * smod){
 	xm_t *				sfx_p;
 
 	sfx_p = (xm_t *)smod->data;
+
+#if defined(DR_CONSOLE)
+	{
+		void dr_xm_load(unsigned int);
+		int dr_xm_info(int, int *, int *, int *);
+		extern unsigned int dr_xm_base;
+		int vol, fine, rel, primo = SampleLib.n_samples;
+
+		dr_xm_load(dr_xm_base);
+		for(n = 0; n < sfx_p->instrumentCount; n++){
+
+			if(dr_xm_info(primo+n, &vol, &fine, &rel)){
+
+				SampleLib.samples_volume[n+1] = vol<<0xa;
+				SampleLib.samples_frequency[n+1] = ___71b70h_cdecl(XM_getPeriod(rel+0x31, fine));
+			}
+			else {
+
+				SampleLib.samples_volume[n+1] = 0;
+				SampleLib.samples_frequency[n+1] = 0;
+			}
+			SampleLib_addSample(___19ae04h, ___19ae04h+3, ___19ae04h, ___19ae04h+3, 0);
+		}
+		return;
+	}
+#endif
 	hi_p = (__POINTER__)sfx_p+smod->size-1;
 	printf("=============  XM resize: %6d >>>> ", smod->size);
 

@@ -54,7 +54,8 @@ int SDL_RenderSetLogicalSize(SDL_Renderer *r,int w,int h){ logical_w = w; logica
 /* Riquadro di misura (C su in gara): medie su 30 fotogrammi, in millisecondi. */
 int dr_show_stats;
 int dr_prof_percent(void); void dr_prof_frame(rdpq_font_t *font);
-static struct { uint64_t start, end, game, wait, video; int n; float fps, g, w, v; } st;
+static struct { uint64_t start, end, game, wait, video; int n; float fps, g, w, v, a; uint32_t a0; } st;
+extern uint32_t dr_audio_ticks;
 
 /* Il prossimo fotogramma viene letto da qui invece che dalla superficie. */
 static const uint8_t *direct; static int direct_pitch;
@@ -110,8 +111,9 @@ void SDL_RenderPresent(SDL_Renderer *r){
     if(profiling >= 0) rdpq_text_printf(NULL, 1, 104, 210, "profilo %d%%", profiling);
     if(dr_show_stats && mode_w == 320){
         extern volatile unsigned dr_fpu_fixes;
-        rdpq_text_printf(NULL, 1, 104, 30, "%.1f fps  fpu %u\ngioco %.1f ms\nvideo %.1f\nattesa %.1f",
-                         st.fps, dr_fpu_fixes, st.g, st.v, st.w);
+        heap_stats_t h; sys_get_heap_stats(&h);
+        rdpq_text_printf(NULL, 1, 104, 30, "%.1f fps  fpu %u\ngioco %.1f ms\nvideo %.1f\nattesa %.1f\naudio %.1f\nRAM libera %d KB",
+                         st.fps, dr_fpu_fixes, st.g, st.v, st.w, st.a, (h.total - h.used)/1024);
     }
     /* In gara il gioco riscrive il buffer solo dopo decine di ms: non si aspetta
      * l'RDP. Nei menu (640) lo riscrive subito, quindi si aspetta. */
@@ -123,6 +125,7 @@ void SDL_RenderPresent(SDL_Renderer *r){
     if(++st.n == 30){
         float k = 1000.0f / TICKS_PER_SECOND / 30;
         st.g = st.game*k; st.w = st.wait*k; st.v = st.video*k;
+        st.a = (dr_audio_ticks - st.a0)*k; st.a0 = dr_audio_ticks;
         st.fps = st.start ? 30.0f * TICKS_PER_SECOND / (float)(t3 - st.start) : 0;
         st.start = t3; st.game = st.wait = st.video = 0; st.n = 0;
     }
