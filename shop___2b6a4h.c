@@ -42,7 +42,12 @@ void shop___2b6a4h(void){
 	if(___19bd60h != 0) head_img = ___1a10e8h;
 #endif // DR_MULTIPLAYER
 
+#if defined(DR_CONSOLE)
+	{ void dr_shop_header(__BYTE__ *, const __BYTE__ *); dr_shop_header(___1a112ch__VESA101_ACTIVESCREEN_PTR, head_img); }
+	j = 0x0f;
+#else
 	j = -1;
+#endif
 	while(++j < 0x10){
 
 		i = -1;

@@ -42,7 +42,12 @@ void ___30df8h(void){
 	___13248h_cdecl(0xb6, 0x100, 0x94, 0x69, 1);
 	___13248h_cdecl(0x156, 0x100, 0x94, 0x69, 1);
 
+#if defined(DR_CONSOLE)
+	{ void dr_signup_title(__BYTE__ *, const __BYTE__ *); dr_signup_title(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a10d4h); }
+	j = 0x1f;
+#else
 	j = -1;
+#endif
 	while(++j < 0x20){
 
 		i = -1;

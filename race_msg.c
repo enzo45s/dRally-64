@@ -82,7 +82,11 @@ static const char * MSG_CONNECTION_LOST[9] = {
 	[5] = "                                ",
 	[6] = "                                ",
 	[7] = "                                ",
+#if defined(DR_CONSOLE)
+	[8] = "        PRESS A TO ABORT        "
+#else
 	[8] = "      PRESS ENTER TO ABORT      "
+#endif
 };
 
 #if defined(DR_CONSOLE)

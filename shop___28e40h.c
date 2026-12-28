@@ -1,4 +1,11 @@
 #include "drally.h"
+#if defined(DR_CONSOLE)
+#define DR_TXT_COL1 "Use the stick to change the color"
+#define DR_TXT_COL2 "of your car and press A"
+#else
+#define DR_TXT_COL1 "Use arrows to change the color"
+#define DR_TXT_COL2 "of your car and press Enter"
+#endif
 #include "drally_fonts.h"
 #include "drally_keyboard.h"
 #include "drally_structs_fixed.h"
@@ -225,8 +232,8 @@ void shop___28e40h(void){
 					}
 				}
 
-				___12e78h_v3(___1a110ch___185c0bh, strcpy(esp, "Use arrows to change the color"), 170, 124);
-				___12e78h_v3(___1a110ch___185c0bh, strcpy(esp, "of your car and press Enter"), 170, 140);
+				___12e78h_v3(___1a110ch___185c0bh, strcpy(esp, DR_TXT_COL1), 170, 124);
+				___12e78h_v3(___1a110ch___185c0bh, strcpy(esp, DR_TXT_COL2), 170, 140);
 				___12e78h_v3(___1a110ch___185c0bh, strcpy(esp, "when finished."), 170, 156);
 				___12cb8h__VESA101_PRESENTSCREEN();
 

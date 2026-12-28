@@ -155,7 +155,11 @@ void menu_main(void){
 	dRChatbox_push("           Welcome to Death Rally - Full version 1.1",            1);
 	dRChatbox_push("       Powered by dRally, open source Death Rally engine",        1);
 	dRChatbox_push("",                                                                1);
+#if defined(DR_CONSOLE)
+	dRChatbox_push("   Use the stick to change selection and press A to confirm.", 1);
+#else
 	dRChatbox_push(" Use arrow keys to change selection and press enter to confirm.", 1);
+#endif
 	dRChatbox_push("",                                                                1);
 
 	___135fch(0, 371, 639, 109);	// Render Chatbox Delimiters
