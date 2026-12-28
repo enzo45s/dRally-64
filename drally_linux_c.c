@@ -56,6 +56,27 @@ static void IRQ0_TimerISR(void){
 }
 
 int skip;
+#if defined(DR_CONSOLE)
+/* La simulazione di gara avanza di un passo per ogni chiamata del timer (70 Hz).
+ * Tra un fotogramma e l'altro passano piu' tick: vanno consegnati tutti,
+ * altrimenti la velocita' del gioco segue il framerate. */
+unsigned int __GET_FRAME_COUNTER(void){
+
+	static unsigned int last, acc;
+	unsigned int now = SDL_GetTicks(), n;
+
+	acc += (now - last)*___60458h;
+	last = now;
+	n = acc/1000;
+	acc %= 1000;
+	if(n > 8) n = 8;	/* dopo un caricamento non si rincorre il tempo perso */
+
+	IO_Loop();
+	while(n--) IRQ0_TimerISR();
+
+	return INT8_FRAME_COUNTER;
+}
+#else
 unsigned int __GET_FRAME_COUNTER(void){
 
 	unsigned int NewTicks;
@@ -86,6 +107,7 @@ unsigned int __GET_FRAME_COUNTER(void){
 	
 	return INT8_FRAME_COUNTER;
 }
+#endif
 
 void __VRETRACE_WAIT_FOR_START(void){
 	

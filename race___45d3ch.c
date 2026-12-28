@@ -61,6 +61,9 @@ void race___45d3ch(void){
 	int 	i_tmp, i_r, i_g, i_b;
 
 
+#if defined(DR_CONSOLE)
+	{ void dr_screen_sync(void); dr_screen_sync(); }	/* sotto la dissolvenza serve l'ultimo fotogramma */
+#endif
 	memcpy(___1a3fc0h, ___1a51d0h, 0x300);
 	D(esp+0x1c) = 0xa*D(___243ce8h)+0x18;
 	D(esp+0x18) = 0xa*D(___243ce8h)+0xf;

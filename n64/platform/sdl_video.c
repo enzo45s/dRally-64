@@ -61,13 +61,15 @@ void SDL_RenderPresent(SDL_Renderer *r){
 
     void *pixels = direct ? (void *)direct : s->pixels;
     int pitch = direct ? direct_pitch : s->pitch;
+    /* il buffer di gara e' 320x200, lo schermo in letterbox 320x240: il blit va centrato */
+    int w = direct ? 320 : s->w, h = direct ? 200 : s->h;
     direct = NULL;
     if((uintptr_t)pixels & 7){
         if(!bounce) bounce = memalign(16, 640*480);
-        for(int y=0;y<s->h;y++) memcpy(bounce + s->w*y, (uint8_t *)pixels + pitch*y, s->w);
-        pixels = bounce; pitch = s->w;
+        for(int y=0;y<h;y++) memcpy(bounce + w*y, (uint8_t *)pixels + pitch*y, w);
+        pixels = bounce; pitch = w;
     }
-    for(int y=0;y<s->h;y++) data_cache_hit_writeback((uint8_t *)pixels + pitch*y, s->w);
+    for(int y=0;y<h;y++) data_cache_hit_writeback((uint8_t *)pixels + pitch*y, w);
 
     for(int i=0;i<256;i++){
         SDL_Color c = s->format->palette->colors[i];
@@ -78,7 +80,7 @@ void SDL_RenderPresent(SDL_Renderer *r){
     dr_frames++;
     for(int i=0;i<256;i++) if(tlut[i] != 1){ dr_visible_ms = get_ticks_ms(); break; }
 
-    surface_t src = surface_make(pixels, FMT_CI8, s->w, s->h, pitch);
+    surface_t src = surface_make(pixels, FMT_CI8, w, h, pitch);
     uint64_t t1 = get_ticks();
     surface_t *fb = display_get();
     uint64_t t2 = get_ticks();
@@ -86,7 +88,7 @@ void SDL_RenderPresent(SDL_Renderer *r){
     rdpq_set_mode_standard();
     rdpq_mode_tlut(TLUT_RGBA16);
     rdpq_tex_upload_tlut(tlut, 0, 256);
-    rdpq_tex_blit(&src, (logical_w - s->w)/2, (logical_h - s->h)/2, NULL);
+    rdpq_tex_blit(&src, (logical_w - w)/2, (logical_h - h)/2, NULL);
     static rdpq_font_t *font;
     int profiling = dr_prof_percent();
     if((dr_show_stats || profiling >= 0) && !font){

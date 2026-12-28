@@ -151,6 +151,9 @@ static void printmsg(const char * msg[]){
 
 void race_msg(int msg_no){
 
+#if defined(DR_CONSOLE)
+	{ void dr_screen_sync(void); dr_screen_sync(); }
+#endif
 	race___477d4h();	// GAME PAUSED BACKGROUND
 
     switch(msg_no){

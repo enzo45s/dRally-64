@@ -212,6 +212,9 @@ void race___478c8h(__DWORD__ A1){
     D(___2432e0h) = 0;
     D(___2432e8h) = 0;
     ___2432d8h = ___3f71ch__allocateMemory(0xfa00);
+#if defined(DR_CONSOLE)
+	{ void dr_screen_sync(void); dr_screen_sync(); }
+#endif
     ___2432d4h = ___3f71ch__allocateMemory(0xfa00);
     j = 0;
     memset(___2432d8h, 0, 0xfa00);
