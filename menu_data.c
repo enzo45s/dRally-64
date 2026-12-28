@@ -77,7 +77,11 @@ char ___1866b8h[9][9][50] = {
 #else
         /*2*/   "Define Keyboard",
 #endif
+#if defined(DR_CONSOLE)
+        /*3*/   "Configure Controls",
+#else
         /*3*/   "Define Gamepad/Joystick",
+#endif
         /*4*/   "Gamepad Disabled",
         /*5*/   "Previous Menu",
         /*6*/   0,

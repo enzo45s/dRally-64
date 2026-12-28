@@ -215,6 +215,9 @@ void CONFIG_READ(void){
         ___1a1140h.drop_mine = SDL_SwapLE32(cfg->kb_drop_mine);
         ___1a1140h.horn = SDL_SwapLE32(cfg->kb_horn);
         ___1a1164h_gp_accelerate = SDL_SwapLE32(cfg->gp_accelerate);
+#if defined(DR_CONSOLE)
+        { void dr_bind_unpack(uint32_t); dr_bind_unpack(SDL_SwapLE32(cfg->gp_accelerate)); }
+#endif
         ___1a113ch_gp_brake = SDL_SwapLE32(cfg->gp_brake);
         ___1a1110h_gp_steer_left = SDL_SwapLE32(cfg->gp_steer_left);
         ___1a1130h_gp_steer_right = SDL_SwapLE32(cfg->gp_steer_right);
@@ -298,6 +301,9 @@ void CONFIG_WRITE(void){
     cfg->kb_drop_mine = SDL_SwapLE32(___1a1140h.drop_mine);
     cfg->kb_horn = SDL_SwapLE32(___1a1140h.horn);
     cfg->gp_accelerate = SDL_SwapLE32(___1a1164h_gp_accelerate);
+#if defined(DR_CONSOLE)
+    { uint32_t dr_bind_pack(void); cfg->gp_accelerate = SDL_SwapLE32(dr_bind_pack()); }
+#endif
     cfg->gp_brake = SDL_SwapLE32(___1a113ch_gp_brake);
     cfg->gp_steer_left = SDL_SwapLE32(___1a1110h_gp_steer_left);
     cfg->gp_steer_right = SDL_SwapLE32(___1a1130h_gp_steer_right);

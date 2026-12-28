@@ -196,6 +196,65 @@ static void helper_screen_size(void){
 }
 #endif
 
+#if defined(DR_CONSOLE)
+/* "Configure Controls": usa il riquadro e il carattere del vecchio "Define
+ * Keyboard" (menu 6), con 8 righe. */
+#include "dr_pad.h"
+int ___1f094h_cdecl(const char *);
+void ___1f6e4h(void);
+
+static void controls_row(int r, const char *nome, const char *tasto){
+	char *out = (char *)___1866b8h + 6*450 + 50*r;
+	int n = snprintf(out, 50, "%s", nome);
+	if(tasto){
+		int spazio = ___1f094h_cdecl(" ");
+		int gap = 330 - ___1f094h_cdecl(nome);
+		while(gap >= spazio && n < 40){ out[n++] = ' '; gap -= spazio; }
+		while(gap > 0 && n < 41){ out[n++] = (char)0xfa; gap--; }
+		snprintf(out+n, 50-n, "%s", tasto);
+	}
+}
+
+static void helper_controls(void){
+
+	static const char *const nome[DR_AZIONI] = { "Accelerate", "Brake", "Machine Gun", "Turbo Boost", "Drop Mine", "Horn" };
+	int i, opt;
+
+	D(___185a5ch+6*0x1c+0x00) = DR_AZIONI + 2;				/* righe */
+	D(___185a5ch+6*0x1c+0x14) = 26 + 28*(DR_AZIONI + 2);	/* altezza */
+	D(___185a5ch+6*0x1c+0x18) = 0;							/* riga scelta */
+	for(i=0;i<9;i++) ___185b58h[6*9+i] = i < DR_AZIONI + 2;
+	___1f6e4h();
+
+	while(D(___196a84h) == 0){
+
+		for(i=0;i<DR_AZIONI;i++) controls_row(i, nome[i], dr_bind_nome(i));
+		controls_row(DR_AZIONI, "Restore Defaults", 0);
+		controls_row(DR_AZIONI+1, "Previous Menu", 0);
+
+		memcpy(___1a112ch__VESA101_ACTIVESCREEN_PTR+0x280*84, ___1a1138h__VESA101_BACKGROUND+0x280*84, 0x280*283);
+		___13710h(6, 1);
+		___12cb8h__VESA101_PRESENTSCREEN();
+
+		opt = (int)___146c4h_cdecl(6);
+		if(opt < 0 || opt == DR_AZIONI+1) break;
+		if(opt == DR_AZIONI){ dr_bind_default(); continue; }
+
+		___13710h(6, 0);
+		___13248h_cdecl(0x40, 0xd0, 0x200, 0x46, 1);
+		___12e78h_cdecl(___1a1108h, (font_props_t *)___185c0bh, "Press a button, or START to cancel...", 0x280*0xed+150);
+		___12cb8h__VESA101_PRESENTSCREEN();
+
+		dr_pad_cattura();
+		while((i = dr_pad_catturato()) == -1 && D(___196a84h) == 0){ ___2ab50h(); ___5994ch(); ___12cb8h__VESA101_PRESENTSCREEN(); }
+		if(i >= 0){
+			dr_bind_set(opt, i);
+			dRally_Sound_pushEffect(1, SFX_CLICK_1, 0, ___24cc54h_sfx_volume, 0x28000, 0x8000);
+		}
+	}
+}
+#endif
+
 // CONFIGURE
 void menu___218b4h(void){
 
@@ -204,6 +263,9 @@ void menu___218b4h(void){
 
 	msx_vol = helper_volume(___24cc58h_msx_volume);
 	sfx_vol = helper_volume(___24cc54h_sfx_volume);
+#if defined(DR_CONSOLE)
+	B(___185b58h+3*9+3) = 1;	/* "Configure Controls" sempre attiva */
+#endif
 
 	while(1){
 
@@ -232,6 +294,9 @@ void menu___218b4h(void){
 #endif
 			break;
 		case 3:	// DEFINE GAMEPAD/JOYSTICK
+#if defined(DR_CONSOLE)
+			helper_controls();	// al suo posto: CONFIGURE CONTROLS
+#endif
 #if defined(DR_GAMEPAD)
 			___210b4h();
 #endif // DR_GAMEPAD

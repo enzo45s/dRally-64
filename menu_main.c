@@ -154,7 +154,11 @@ void menu_main(void){
 	dRChatbox_clear();
 	dRChatbox_push("           Welcome to Death Rally - Full version 1.1",            1);
 	dRChatbox_push("       Powered by dRally, open source Death Rally engine",        1);
+#if defined(DR_CONSOLE)
+	dRChatbox_push("       N64 Port by: Enzo45s a.k.a. the_delta_machine - 2027",       1);
+#else
 	dRChatbox_push("",                                                                1);
+#endif
 #if defined(DR_CONSOLE)
 	dRChatbox_push("   Use the stick to change selection and press A to confirm.", 1);
 #else

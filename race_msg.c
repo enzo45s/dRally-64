@@ -6,8 +6,10 @@
     extern __BYTE__ ___1d7810h[];
 
 #if defined(DR_CONSOLE)
+#include <stdio.h>
+#include "dr_pad.h"
 #define DR_PRESS_CONTINUE "      PRESS A TO CONTINUE       "
-#define DR_ABORT_KEYS     "     START - YES     A - NO     "
+#define DR_ABORT_KEYS     "  L+R+B - YES    START/A - NO   "
 #else
 #define DR_PRESS_CONTINUE "    PRESS ENTER TO CONTINUE     "
 #define DR_ABORT_KEYS     "             Y / N              "
@@ -90,12 +92,13 @@ static const char * MSG_CONNECTION_LOST[9] = {
 };
 
 #if defined(DR_CONSOLE)
+static char welcome_tasti[3][48];
 static const char * MSG_WELCOME[9] = {
 	[0] = "     WELCOME TO DEATH RALLY!    ",
 	[1] = "                                ",
-	[2] = "   A - GAS          B - BRAKE   ",
-	[3] = "   Z - MACHINE GUN  R - TURBO   ",
-	[4] = "   L - DROP MINE    C DOWN-HORN ",
+	[2] = welcome_tasti[0],
+	[3] = welcome_tasti[1],
+	[4] = welcome_tasti[2],
 	[5] = "   STICK - STEERING             ",
 	[6] = "   START - ABORT RACE           ",
 	[7] = "                                ",
@@ -173,6 +176,16 @@ void race_msg(int msg_no){
         printmsg(MSG_CONNECTION_LOST);
         break;
     case E_WELCOME:
+#if defined(DR_CONSOLE)
+        {   /* due colonne da 16 caratteri, con i tasti assegnati */
+            static const char *const nome[DR_AZIONI] = { "GAS", "BRAKE", "GUN", "TURBO", "MINE", "HORN" };
+            for(int r=0;r<3;r++){
+                char col[2][24];
+                for(int c=0;c<2;c++) snprintf(col[c], sizeof(col[c]), "%s - %s", dr_bind_nome(2*r+c), nome[2*r+c]);
+                snprintf(welcome_tasti[r], sizeof(welcome_tasti[r]), " %-16.16s%-15.15s", col[0], col[1]);
+            }
+        }
+#endif
         printmsg(MSG_WELCOME);
         break;
     default:

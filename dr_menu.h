@@ -5,7 +5,7 @@
 static inline int dr_menu_hidden(int menu, int row){
 #if defined(DR_CONSOLE)
     if(menu == 0) return row == 1 || row == 6;      /* Multiplayer, Exit To DOS */
-    if(menu == 3) return row == 3 || row == 4;      /* gamepad PC; la 2 e' Screen Size */
+    if(menu == 3) return row == 4;                  /* gamepad PC; 2 e 3 sono Screen Size e Controls */
 #endif
     (void)menu; (void)row;
     return 0;

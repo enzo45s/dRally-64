@@ -35,6 +35,40 @@ static SDL_Scancode bound(int k){
     for(int sc=1; sc<SDL_NUM_SCANCODES; sc++) if(dR_Scancodes[sc] == ___1a1140h[k]) return sc;
     return SDL_SCANCODE_UNKNOWN;
 }
+/* Assegnazione dei tasti di gara: per ogni azione (DR_A_*) il pulsante. */
+#include "../../dr_pad.h"
+uint8_t dr_bind[DR_AZIONI] = { P_A, P_B, P_Z, P_R, P_L, P_CDOWN };
+static const uint8_t kazione[DR_AZIONI] = { K_GAS, K_BRAKE, K_GUN, K_TURBO, K_MINE, K_HORN };
+static const uint8_t dr_bind_def[DR_AZIONI] = { P_A, P_B, P_Z, P_R, P_L, P_CDOWN };
+static const char *const pnomi[P_COUNT] = {
+    [P_A]="A", [P_B]="B", [P_Z]="Z", [P_R]="R", [P_L]="L",
+    [P_CUP]="C-UP", [P_CDOWN]="C-DOWN", [P_CLEFT]="C-LEFT", [P_CRIGHT]="C-RIGHT" };
+static int assegnabile(int p){ return p >= 0 && p < P_COUNT && pnomi[p]; }
+const char *dr_bind_nome(int azione){ return pnomi[dr_bind[azione]]; }
+void dr_bind_default(void){ memcpy(dr_bind, dr_bind_def, sizeof(dr_bind)); }
+/* Il pulsante gia' usato da un'altra azione passa a quella lasciata libera. */
+void dr_bind_set(int azione, int p){
+    if(!assegnabile(p)) return;
+    for(int i=0;i<DR_AZIONI;i++) if(i != azione && dr_bind[i] == p) dr_bind[i] = dr_bind[azione];
+    dr_bind[azione] = p;
+}
+/* In dr.cfg sta nel campo del vecchio joystick PC (gp_accelerate), con una firma. */
+uint32_t dr_bind_pack(void){
+    uint32_t v = 0xC5000000u;
+    for(int i=0;i<DR_AZIONI;i++) v |= (uint32_t)dr_bind[i] << (4*i);
+    return v;
+}
+void dr_bind_unpack(uint32_t v){
+    dr_bind_default();
+    if((v >> 24) != 0xC5) return;
+    uint8_t b[DR_AZIONI]; unsigned usati = 0;
+    for(int i=0;i<DR_AZIONI;i++){
+        b[i] = (v >> (4*i)) & 15;
+        if(!assegnabile(b[i]) || (usati & (1u << b[i]))) return;
+        usati |= 1u << b[i];
+    }
+    memcpy(dr_bind, b, sizeof(b));
+}
 static void race_keys(int p, SDL_Scancode out[2]){
     out[0] = out[1] = SDL_SCANCODE_UNKNOWN;
     switch(p){
@@ -42,14 +76,10 @@ static void race_keys(int p, SDL_Scancode out[2]){
     case P_DOWN:  out[0] = SDL_SCANCODE_DOWN; break;
     case P_LEFT:  out[0] = bound(K_LEFT); break;
     case P_RIGHT: out[0] = bound(K_RIGHT); break;
-    case P_A:     out[0] = bound(K_GAS); out[1] = SDL_SCANCODE_RETURN; break;
-    case P_B:     out[0] = bound(K_BRAKE); break;
-    case P_Z:     out[0] = bound(K_GUN); break;
-    case P_R:     out[0] = bound(K_TURBO); break;
-    case P_L:     out[0] = bound(K_MINE); break;
-    case P_CDOWN: out[0] = bound(K_HORN); break;
     case P_START: out[0] = SDL_SCANCODE_ESCAPE; break;
     }
+    for(int i=0;i<DR_AZIONI;i++) if(dr_bind[i] == p) out[0] = bound(kazione[i]);
+    if(p == P_A) out[1] = SDL_SCANCODE_RETURN;   /* "press A" nelle finestre */
 }
 static const SDL_Scancode menu_keys[P_COUNT] = {
     [P_UP] = SDL_SCANCODE_UP, [P_DOWN] = SDL_SCANCODE_DOWN,
@@ -116,6 +146,18 @@ static void autorepeat(void){
     }
 }
 
+/* Attesa di un pulsante per la schermata dei controlli: finche' e' attiva il
+ * pad non genera tasti di menu. -1 niente ancora, -2 annullato con Start. */
+static int cattura, catturato;
+void dr_pad_cattura(void){ cattura = 1; catturato = -1; }
+int dr_pad_catturato(void){ if(catturato != -1) cattura = 0; return catturato; }
+/* finestra "abort race": vi funzionano le combinazioni di L e R */
+int dr_abort_popup;
+int dr_pad_uscita(void){
+    unsigned m = (1u << P_L) | (1u << P_R) | (1u << P_B);
+    return (held & m) == m;
+}
+
 static void poll_pad(void){
     joypad_poll();
     joypad_inputs_t in = joypad_get_inputs(JOYPAD_PORT_1);
@@ -134,6 +176,19 @@ static void poll_pad(void){
     SET(P_START, b.start); SET(P_CUP, b.c_up); SET(P_CDOWN, b.c_down);
     SET(P_CLEFT, b.c_left); SET(P_CRIGHT, b.c_right);
     int race = dr_in_race();
+    if(cattura){
+        unsigned nuovi = now & ~held;
+        for(int i=0;i<P_COUNT;i++){
+            if(catturato == -1 && (nuovi & (1u << i))){
+                if(i == P_START) catturato = -2;
+                else if(assegnabile(i)) catturato = i;
+            }
+            if((held & ~now) & (1u << i)) for(int k=0;k<2;k++){ push(SDL_KEYUP, sent[i][k]); sent[i][k] = 0; }
+        }
+        held = now;
+        return;
+    }
+    unsigned lr = (1u << P_L) | (1u << P_R);
     for(int i=0;i<P_COUNT;i++){
         unsigned m = 1u << i;
         if(!((now ^ held) & m)) continue;
@@ -141,8 +196,9 @@ static void poll_pad(void){
             for(int k=0;k<2;k++){ push(SDL_KEYUP, sent[i][k]); sent[i][k] = 0; }
             continue;
         }
-        if(race && i == P_CUP){ extern int dr_show_stats; dr_show_stats ^= 1; }
-        else if(race && i == P_CLEFT){ extern void dr_prof_toggle(void); dr_prof_toggle(); }
+        /* diagnostica nascosta: L+R+C su (fps) o C sinistra (profilo) */
+        if(race && dr_abort_popup && (now & lr) == lr && i == P_CUP){ extern int dr_show_stats; dr_show_stats ^= 1; }
+        else if(race && dr_abort_popup && (now & lr) == lr && i == P_CLEFT){ extern void dr_prof_toggle(void); dr_prof_toggle(); }
         else if(!race && i == P_CUP) wheel(1);
         else if(!race && i == P_CDOWN) wheel(-1);
         else if(!race && i == P_CRIGHT){

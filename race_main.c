@@ -795,7 +795,13 @@ void race_main(int MyIndex, int NumCars){		// my_position_index, number_of_racer
 			if((___19bd60h != 0)&&(D(___243cd8h) == 0)) race___47ed8h(0);
 			if(___19bd60h == 0){
 #endif // DR_MULTIPLAYER
+#if defined(DR_CONSOLE)
+				{ extern int dr_abort_popup; dr_abort_popup = 1; }
+#endif
 				race___478c8h(0);
+#if defined(DR_CONSOLE)
+				{ extern int dr_abort_popup; dr_abort_popup = 0; }
+#endif
 #if defined(DR_MULTIPLAYER)
 			}
 #endif // DR_MULTIPLAYER

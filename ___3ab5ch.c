@@ -82,6 +82,9 @@ __DWORD__ ___3ab5ch_cdecl(__DWORD__ A1){
 	D(esp+0x44) = 0x70;
 	old_bpa_read("MENU.BPA", ___1a1114h, "licence3.bpk");
 	bpk_decode2(___1a54d0h, ___1a1114h);
+#if defined(DR_CONSOLE)
+	{ void dr_patch_licence(__BYTE__ *); dr_patch_licence(___1a54d0h); }
+#endif
 	B(esp+0x54) = 1;
 	D(___1a1ed0h) = 0;
 	s_6c[D(___1a1ef8h)].color = 0;
