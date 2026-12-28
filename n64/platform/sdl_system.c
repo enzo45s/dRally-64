@@ -48,17 +48,20 @@ static const SDL_Scancode menu_keys[P_COUNT] = {
     [P_A] = SDL_SCANCODE_RETURN, [P_START] = SDL_SCANCODE_RETURN,
     [P_B] = SDL_SCANCODE_ESCAPE,
 };
-/* Nomi: C su/giu scorre le lettere, C destra avanza (spazio provvisorio, che la
- * lettera successiva sostituisce), C sinistra cancella. Fuori dalla scrittura di
- * un nome, C sinistra/destra sono salvataggio/caricamento rapido (F2/F3). */
-static const SDL_Scancode letters[26] = {
+/* Nomi: l'ultima lettera e' sempre quella che si sta modificando. C su/giu la
+ * cambia (A-Z, poi spazio), C destra conferma e ne apre una nuova che parte da
+ * A, C sinistra la cancella e si torna alla precedente. Fuori dalla scrittura
+ * di un nome, C sinistra/destra sono salvataggio/caricamento rapido (F2/F3). */
+static const SDL_Scancode letters[27] = {
 #define L(x) SDL_SCANCODE_##x
     L(A),L(B),L(C),L(D),L(E),L(F),L(G),L(H),L(I),L(J),L(K),L(L),L(M),
-    L(N),L(O),L(P),L(Q),L(R),L(S),L(T),L(U),L(V),L(W),L(X),L(Y),L(Z)
+    L(N),L(O),L(P),L(Q),L(R),L(S),L(T),L(U),L(V),L(W),L(X),L(Y),L(Z),L(SPACE)
 #undef L
 };
-enum { W_IDLE = -1, W_SPACE = -2, W_TYPING = -3 };
-static int letter = W_IDLE; /* >= 0: lettera ancora modificabile */
+enum { W_IDLE = -1, W_TYPING = -2 };   /* TYPING: nome iniziato, nessuna lettera nostra */
+static int letter = W_IDLE;            /* >= 0: lettera modificabile */
+static uint8_t typed[32];              /* le lettere messe finora, per tornare indietro */
+static int depth;
 
 static SDL_Event queue[64];
 static unsigned head, tail, held;
@@ -71,11 +74,23 @@ static void push(Uint32 type, SDL_Scancode sc){
 }
 static void tap(SDL_Scancode sc){ push(SDL_KEYDOWN, sc); push(SDL_KEYUP, sc); }
 
+static void new_letter(int l){
+    letter = l;
+    if(depth < (int)sizeof(typed)) typed[depth++] = l;
+    tap(letters[l]);
+}
 static void wheel(int step){
-    if(letter >= 0 || letter == W_SPACE) tap(SDL_SCANCODE_BACKSPACE);
-    if(letter >= 0) letter = (letter + step + 26) % 26;
-    else letter = step > 0 ? 0 : 25;
+    if(letter < 0){ new_letter(step > 0 ? 0 : 25); return; }
+    tap(SDL_SCANCODE_BACKSPACE);
+    letter = (letter + step + 27) % 27;
+    if(depth) typed[depth-1] = letter;
     tap(letters[letter]);
+}
+static void erase_letter(void){
+    tap(SDL_SCANCODE_BACKSPACE);
+    if(letter == W_IDLE) return;
+    if(depth) depth--;
+    letter = depth ? typed[depth-1] : W_TYPING;
 }
 
 static Uint32 repeat_at[P_COUNT];
@@ -122,19 +137,21 @@ static void poll_pad(void){
         else if(!race && i == P_CUP) wheel(1);
         else if(!race && i == P_CDOWN) wheel(-1);
         else if(!race && i == P_CRIGHT){
-            if(letter != W_IDLE){ tap(SDL_SCANCODE_SPACE); letter = W_SPACE; }
+            if(letter != W_IDLE) new_letter(0);
             else { sent[i][0] = SDL_SCANCODE_F3; push(SDL_KEYDOWN, sent[i][0]); }
         }
         else if(!race && i == P_CLEFT){
-            tap(SDL_SCANCODE_BACKSPACE);
-            if(letter != W_IDLE) letter = W_TYPING;
-            else { sent[i][0] = SDL_SCANCODE_F2; push(SDL_KEYDOWN, sent[i][0]); }
+            if(letter != W_IDLE) erase_letter();
+            else {
+                tap(SDL_SCANCODE_BACKSPACE);
+                sent[i][0] = SDL_SCANCODE_F2; push(SDL_KEYDOWN, sent[i][0]);
+            }
         }
         else {
             if(race) race_keys(i, sent[i]);
             else { sent[i][0] = menu_keys[i]; sent[i][1] = 0; }
             for(int k=0;k<2;k++) push(SDL_KEYDOWN, sent[i][k]);
-            if(i == P_A || i == P_START || i == P_B) letter = W_IDLE;
+            if(i == P_A || i == P_START || i == P_B){ letter = W_IDLE; depth = 0; }
             repeat_at[i] = SDL_GetTicks() + 400;
         }
     }
