@@ -1,3 +1,4 @@
+#include <string.h>
 #include "drally.h"
 #include "drally_display.h"
 
@@ -141,6 +142,9 @@ void __DISPLAY_SET_PALETTE_COLOR(int b, int g, int r, int n);
 
 void __PRESENTSCREEN__(void){
 
+#if defined(DR_CONSOLE)
+	{ void dr_screen_fresh(void); dr_screen_fresh(); }
+#endif
 	if(GX.ActiveMode){
 
 		GX.Texture = SDL_CreateTextureFromSurface(GX.Renderer, GX.Surface);
@@ -155,6 +159,34 @@ void __VGA13_PRESENTSCREEN__(void){
 
     __PRESENTSCREEN__();
 }
+
+#if defined(DR_CONSOLE)
+/* In gara l'RDP legge direttamente il buffer di disegno: si risparmia una copia
+ * da 64 KB a fotogramma. VGA13 resta indietro finche' non serve davvero. */
+extern __BYTE__ * VGA13_ACTIVESCREEN;
+extern __POINTER__ BACKBUFFER;
+void dr_video_direct(const void *pixels, int pitch);
+static int screen_stale;
+
+void __VGA13_PRESENT_BACKBUFFER__(void){
+
+	dr_video_direct(BACKBUFFER+0x60, 0x200);
+	__PRESENTSCREEN__();
+	screen_stale = 1;
+}
+
+void dr_screen_sync(void){
+
+	int n;
+
+	if(!screen_stale) return;
+	for(n = 0; n < 0xc8; n++) memcpy(VGA13_ACTIVESCREEN+0x140*n, BACKBUFFER+0x200*n+0x60, 0x140);
+	screen_stale = 0;
+}
+
+/* chiamata da ogni altra presentazione: VGA13 e' di nuovo quello buono */
+void dr_screen_fresh(void){ screen_stale = 0; }
+#endif
 
 void __VESA101_PRESENTSCREEN__(void){
 

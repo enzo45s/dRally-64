@@ -46,6 +46,11 @@ int dr_show_stats;
 int dr_prof_percent(void); void dr_prof_frame(rdpq_font_t *font);
 static struct { uint64_t start, end, game, wait, video; int n; float fps, g, w, v; } st;
 
+/* Il prossimo fotogramma viene letto da qui invece che dalla superficie. */
+static const uint8_t *direct; static int direct_pitch;
+void dr_video_direct(const void *p, int pitch){ direct = p; direct_pitch = pitch; }
+void dr_video_wait(void){ if(mode_w) rspq_wait(); }
+
 void SDL_RenderPresent(SDL_Renderer *r){
     SDL_Surface *s = pending;
     if(!s) return;
@@ -54,13 +59,15 @@ void SDL_RenderPresent(SDL_Renderer *r){
     rspq_wait();   /* l'RDP deve aver finito il fotogramma precedente (e la TLUT) */
     if(st.end) st.game += t0 - st.end;
 
-    void *pixels = s->pixels;
+    void *pixels = direct ? (void *)direct : s->pixels;
+    int pitch = direct ? direct_pitch : s->pitch;
+    direct = NULL;
     if((uintptr_t)pixels & 7){
         if(!bounce) bounce = memalign(16, 640*480);
-        memcpy(bounce, pixels, s->pitch * s->h);
-        pixels = bounce;
+        for(int y=0;y<s->h;y++) memcpy(bounce + s->w*y, (uint8_t *)pixels + pitch*y, s->w);
+        pixels = bounce; pitch = s->w;
     }
-    data_cache_hit_writeback(pixels, s->pitch * s->h);
+    for(int y=0;y<s->h;y++) data_cache_hit_writeback((uint8_t *)pixels + pitch*y, s->w);
 
     for(int i=0;i<256;i++){
         SDL_Color c = s->format->palette->colors[i];
@@ -71,7 +78,7 @@ void SDL_RenderPresent(SDL_Renderer *r){
     dr_frames++;
     for(int i=0;i<256;i++) if(tlut[i] != 1){ dr_visible_ms = get_ticks_ms(); break; }
 
-    surface_t src = surface_make(pixels, FMT_CI8, s->w, s->h, s->pitch);
+    surface_t src = surface_make(pixels, FMT_CI8, s->w, s->h, pitch);
     uint64_t t1 = get_ticks();
     surface_t *fb = display_get();
     uint64_t t2 = get_ticks();

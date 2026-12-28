@@ -614,6 +614,10 @@ void race_main(int MyIndex, int NumCars){		// my_position_index, number_of_racer
 
 		frames = __GET_FRAME_COUNTER();
 
+#if defined(DR_CONSOLE)
+		/* l'RDP deve aver finito di leggere il buffer prima di ridisegnarlo */
+		{ void dr_video_wait(void); dr_video_wait(); }
+#endif
 		race___4ee9ch();
 		race___4f030h();
 
@@ -687,10 +691,14 @@ void race_main(int MyIndex, int NumCars){		// my_position_index, number_of_racer
 		}
 		else {
 
+#if defined(DR_CONSOLE)
+			{ void __VGA13_PRESENT_BACKBUFFER__(void); __VGA13_PRESENT_BACKBUFFER__(); }
+#else
 			c = -1;
 			while(++c < 0xc8) memcpy(VGA13_ACTIVESCREEN+0x140*c, BACKBUFFER+0x200*c+0x60, 0x140);
 
 			__VGA13_PRESENTSCREEN__();
+#endif
 			s_35e[MY_CAR_IDX].Drug = 0;
 		}
 
@@ -824,6 +832,9 @@ void race_main(int MyIndex, int NumCars){		// my_position_index, number_of_racer
 		if(D(___243d14h) != 0) break;
 	} // w
 
+#if defined(DR_CONSOLE)
+	{ void dr_screen_sync(void); dr_screen_sync(); }
+#endif
 	race___46a10h();	// LEAVING RACE SCREEN ANIMATION
 	race___46738h__VGA13_PRESENTCLEARSCREEN();
 

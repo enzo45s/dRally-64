@@ -12,6 +12,9 @@ N64_CFLAGS := $(filter-out -Werror,$(N64_CFLAGS)) -In64/compat -DDR_LETTERBOX -D
               -Wno-incompatible-pointer-types
 $(BUILD_DIR)/drally.o: N64_CFLAGS += -Dmain=drally_main
 
+# niente chiamate a memset per riempire righe di pochi pixel
+$(BUILD_DIR)/gfx.o: N64_CFLAGS += -fno-tree-loop-distribute-patterns
+
 all: drally.z64
 $(BUILD_DIR)/drally.dfs: $(ASSETS)
 $(BUILD_DIR)/drally.dfs: N64_MKDFS_ROOT := n64/filesystem

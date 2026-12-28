@@ -88,6 +88,8 @@ static __DWORD__ helper00(int val0, int val1){
 
 static int objMap(int object_i){ return ___1f3b08h[NUM_OF_OBJECTS-object_i-1]._C4C; }
 
+typedef struct __attribute__((packed, may_alias)) { __DWORD__ v; } px4;
+
 // OBJECTS
 void race___53464h(void){
 
@@ -293,6 +295,15 @@ void race___53464h(void){
 									int xx = width;
 									__BYTE__* s = src;
 									__BYTE__* d = dest;
+#if defined(DR_CONSOLE)
+									/* 4 pixel per volta: stesso risultato del ciclo sotto */
+									for (; xx >= 4; xx -= 4, s += 4, d += 4) {
+										__DWORD__ v = ((const px4 *)s)->v;
+										if (!v) continue;
+										if (!((v-0x01010101u) & ~v & 0x80808080u)) ((px4 *)d)->v = v;
+										else { int k; for (k = 0; k < 4; k++) if (s[k]) d[k] = s[k]; }
+									}
+#endif
 									while (xx--) {
 										if ((px = *s++) != 0) *d = px;
 										d++;
