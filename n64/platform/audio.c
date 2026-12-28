@@ -42,11 +42,11 @@ extern uint32_t ___68910h_offset[32], ___68990h[32], ___68a10h[32], ___68a90h[32
  * ping-pong. */
 typedef struct { waveform_t wave; int len, id; char name[12]; } sfx_t;
 #define CACHE_MENU (64*1024)
-#define MARGINE    (300*1024)             /* RAM da lasciare libera in gara */
+#define MARGINE    (200*1024)             /* RAM comune da lasciare libera */
+#define RISERVA_ZONA (128*1024)           /* e nella zona del gioco */
 #define NSFX 160
 static sfx_t sfx[NSFX];
-static int8_t *blocco;
-static int in_zona;
+static int8_t *blocco, *blocco_zona;   /* memoria comune e zona del gioco */
 void *dr_zona_alloc(size_t);
 int dr_zona_free(void *);
 void dr_zona_stato(unsigned *, unsigned *);
@@ -80,7 +80,9 @@ static void wave_fill(sfx_t *s, int8_t *dst, int wpos, int n){
  * lungo al massimo quanto il suo margine (128). Si scrive passando dalla cache,
  * molto piu' veloce delle scritture byte per byte in memoria diretta. */
 #define PEZZO 128
+uint32_t dr_rom_ticks;                        /* di cui per leggere dalla ROM */
 static void wave_read(void *ctx, samplebuffer_t *sbuf, int wpos, int wlen, bool seeking){
+    uint32_t t0 = TICKS_READ();
     while(wlen > 0){
         int n = wlen > PEZZO ? PEZZO : wlen;
         int8_t *dst = CachedAddr(samplebuffer_append(sbuf, n));
@@ -88,6 +90,7 @@ static void wave_read(void *ctx, samplebuffer_t *sbuf, int wpos, int wlen, bool 
         data_cache_hit_writeback_invalidate(dst, n);
         wpos += n; wlen -= n;
     }
+    dr_rom_ticks += TICKS_DISTANCE(t0, TICKS_READ());
 }
 
 /* n byte (al massimo 1024) di MUSICS.BPA, via DMA */
@@ -148,9 +151,9 @@ void dr_audio_unload(void){
     for(int i=0;i<NCH;i++){ mixer_ch_stop(i); freq[i] = -1; }
     rspq_highpri_sync();                /* l'RSP non deve piu' leggere i campioni */
     rspq_wait();
-    if(!in_zona) free(blocco);
-    else dr_zona_free(blocco);
-    blocco = NULL; in_zona = 0; nsfx = 0;
+    free(blocco); blocco = NULL;
+    if(blocco_zona) dr_zona_free(blocco_zona);
+    blocco_zona = NULL; nsfx = 0;
     dr_audio_ram_kb = dr_audio_rom = 0;
 }
 
@@ -177,26 +180,35 @@ static void riempi(void){
         posto = h.total - h.used - MARGINE;
     }
     if(posto > tot) posto = tot;
-    /* in gara la zona del gioco ha di solito posto avanzato */
-    if(dr_in_race_memory()){
+    while(posto >= 32*1024 && !(blocco = memalign(16, posto))) posto -= 32*1024;
+    if(!blocco) posto = 0;
+    /* Quando si caricano i suoni di gara lo schermo dei menu occupa ancora
+     * 1,2 MB: cio' che non sta nella memoria comune va nella zona del gioco. */
+    int in_zona = 0;
+    if(dr_in_race_memory() && tot > posto){
         unsigned libera, maggiore;
         dr_zona_stato(&libera, &maggiore);
-        if(maggiore >= (unsigned)tot + MARGINE && (blocco = dr_zona_alloc(tot))){ in_zona = 1; posto = tot; }
+        in_zona = tot - posto;
+        if(in_zona > (int)maggiore - RISERVA_ZONA) in_zona = (int)maggiore - RISERVA_ZONA;
+        if(in_zona < 32*1024 || !(blocco_zona = dr_zona_alloc(in_zona))) in_zona = 0;
     }
-    if(!blocco)
-        while(posto >= 32*1024 && !(blocco = memalign(16, posto))) posto -= 32*1024;
-    int usati = 0;
+    int usati = 0, usati_zona = 0;
     /* prima gli anelli (motori, strumenti tenuti), poi i corti, poi il resto */
-    for(int giro=0; blocco && giro<3; giro++)
+    for(int giro=0; giro<3; giro++)
         for(int i=0;i<nsfx;i++){
             sfx_t *s = &sfx[i];
-            if(s->wave.mem || !s->len || ingombro(s) > posto - usati) continue;
+            if(s->wave.mem || !s->len) continue;
             if(giro == 0 && (!s->wave.loop_len || s->len > 20000)) continue;
             if(giro == 1 && s->len > 4096) continue;
-            in_ram(s, blocco + usati);
-            usati += ingombro(s);
+            int n = ingombro(s);
+            int8_t *dst;
+            if(n <= posto - usati){ dst = blocco + usati; usati += n; }
+            else if(n <= in_zona - usati_zona){ dst = blocco_zona + usati_zona; usati_zona += n; }
+            else continue;
+            in_ram(s, dst);
+            data_cache_hit_writeback(dst, n);
         }
-    if(usati) data_cache_hit_writeback(blocco, usati);
+    usati += usati_zona;
     dr_audio_ram_kb = usati / 1024;
     for(int i=0;i<nsfx;i++) if(sfx[i].len && !sfx[i].wave.mem) dr_audio_rom++;
 }
