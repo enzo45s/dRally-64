@@ -93,7 +93,9 @@ void SDL_RenderPresent(SDL_Renderer *r){
 
     surface_t src = surface_make(pixels, FMT_CI8, w, h, pitch);
     uint64_t t1 = get_ticks();
-    surface_t *fb = display_get();
+    surface_t *fb;
+    { void dr_audio_update(void); dr_audio_update();
+      while(!(fb = display_try_get())) dr_audio_update(); }
     uint64_t t2 = get_ticks();
     rdpq_attach_clear(fb, NULL);
     rdpq_set_mode_standard();
@@ -115,6 +117,7 @@ void SDL_RenderPresent(SDL_Renderer *r){
      * l'RDP. Nei menu (640) lo riscrive subito, quindi si aspetta. */
     if(mode_w == 320) rdpq_detach_show();
     else { rdpq_detach_wait(); display_show(fb); }
+    { void dr_audio_update(void); dr_audio_update(); }
     uint64_t t3 = get_ticks();
     st.wait += t2 - t1; st.video += (t1 - t0) + (t3 - t2); st.end = t3;
     if(++st.n == 30){

@@ -32,6 +32,7 @@ extern uint32_t ___68910h_offset[32], ___68990h[32], ___68a10h[32], ___68a90h[32
 typedef struct { waveform_t wave; const uint8_t *pcm; int len; char name[12]; } sfx_t;
 static sfx_t *sfx;
 static int nsfx, open_;
+unsigned dr_audio_vuoti, dr_audio_pausa_ms;   /* diagnostica: coda vuota, pausa massima */
 
 static void wave_read(void *ctx, samplebuffer_t *sbuf, int wpos, int wlen, bool seeking){
     sfx_t *s = ctx;
@@ -46,7 +47,7 @@ static void wave_read(void *ctx, samplebuffer_t *sbuf, int wpos, int wlen, bool 
 
 void dr_audio_open(void){
     if(open_) return;
-    audio_init(OUT_HZ, AUDIO_INIT_LATENCY_MS(100));
+    audio_init(OUT_HZ, AUDIO_INIT_LATENCY_MS(120));
     mixer_init(NCH);
     for(int i=0;i<NCH;i++) mixer_ch_set_limits(i, 8, MAX_HZ, 0);
     open_ = 1;
@@ -103,6 +104,24 @@ static void set_volume(int ch){
     mixer_ch_set_vol(ch, l*k, r*k);
 }
 
+/* Riempie tutta la coda. Un solo mixer_try_play si ferma dopo circa 40 ms se
+ * l'RSP non ha ancora finito, troppo poco per i menu a 640x480, dove tra una
+ * chiamata e l'altra passa di piu': si aspetta l'RSP (pochissimo) e si continua. */
+static void feed(void){
+    static uint32_t last;
+    uint32_t now = get_ticks_ms();
+    if(last){
+        if(now - last > dr_audio_pausa_ms) dr_audio_pausa_ms = now - last;
+        if(audio_get_queued_buffers() == 0) dr_audio_vuoti++;
+    }
+    last = now;
+    for(int i=0; i<8 && audio_get_num_buffers() - audio_get_queued_buffers() > 1; i++){
+        mixer_try_play();
+        rspq_highpri_sync();
+    }
+    mixer_try_play();
+}
+
 /* Da chiamare spesso: allinea il mixer allo stato del gioco e produce audio. */
 void dr_audio_update(void){
     if(!open_) return;
@@ -133,5 +152,5 @@ void dr_audio_update(void){
         set_volume(ch);
         if(hz < 1) mixer_ch_set_vol(ch, 0, 0);
     }
-    mixer_try_play();
+    feed();
 }
