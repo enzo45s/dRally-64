@@ -301,7 +301,9 @@ void menu___1e888h(void){
 				___13248h_cdecl(0xaa, 0xdc, 0x12c, 0x50, 1);
 				___12e78h_cdecl(___1a1108h, (font_props_t *)___185c0bh, "Abort current game?", 0x23ada);
 				D(esp) = 1;
-				eax = ___148cch_cdecl(0xb4, 0x102, 1, (int *)esp);
+				{ int yn = D(esp);	/* stesso ordine di byte di D() */
+				  eax = ___148cch_cdecl(0xb4, 0x102, 1, &yn);
+				  D(esp) = yn; }
 
 				if((D(esp) != 0)&&(eax != 0)){
 

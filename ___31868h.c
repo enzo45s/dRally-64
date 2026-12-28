@@ -158,7 +158,9 @@ __DWORD__ ___31868h(void){
 			}
 
 			D(esp+0x40) = 1;
-			___148cch_cdecl(0x21+0x80, 0x83+0xbe, 0, (int *)(esp+0x40));
+			{ int yn = D(esp+0x40);	/* stesso ordine di byte di D() */
+			  ___148cch_cdecl(0x21+0x80, 0x83+0xbe, 0, &yn);
+			  D(esp+0x40) = yn; }
 		
 			if(D(esp+0x40) == 1){
 
@@ -261,7 +263,9 @@ __DWORD__ ___31868h(void){
 			}
 
 			D(esp+0x40) = 1;
-			___148cch_cdecl(0x21+0x80, 0x83+0xbe, 0, (int *)(esp+0x40));
+			{ int yn = D(esp+0x40);	/* stesso ordine di byte di D() */
+			  ___148cch_cdecl(0x21+0x80, 0x83+0xbe, 0, &yn);
+			  D(esp+0x40) = yn; }
 
 			if(D(esp+0x40) == 1) D(___196aa4h) = D(esp+0x48);
 		}

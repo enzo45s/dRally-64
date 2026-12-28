@@ -51,7 +51,7 @@ static int by_count(const void *a, const void *b){
 static void name_cb(void *arg, backtrace_frame_t *f){
     snprintf(found, sizeof(found), "%s", f->func);
 }
-static void add(uint32_t pc, int n){
+static void resolve(uint32_t pc){
     /* La tabella contiene solo chiamate e istruzioni che possono dare errore:
      * si avanza fino alla prima nota, di norma nella stessa funzione. */
     for(int k=0; k<64; k++){
@@ -60,6 +60,9 @@ static void add(uint32_t pc, int n){
         backtrace_symbols_cb(&p, 1, 0, name_cb, NULL);
         if(strcmp(found, "???")) break;
     }
+}
+static void add(uint32_t pc, int n){
+    resolve(pc);
     for(int i=0;i<nfunc;i++) if(!strcmp(func[i].name, found)){ func[i].n += n; return; }
     if(nfunc == NFUNC){ other += n; return; }
     strcpy(func[nfunc].name, found); func[nfunc++].n = n;
@@ -98,9 +101,7 @@ void dr_prof_frame(rdpq_font_t *font){
         int best = 0;
         for(int i=1;i<NCALL;i++) if(call[i].bytes > call[best].bytes) best = i;
         if(!call[best].bytes) break;
-        void *p = (void *)call[best].ra;
-        strcpy(found, "???");
-        backtrace_symbols_cb(&p, 1, 0, name_cb, NULL);
+        resolve(call[best].ra - 8);        /* l'istruzione di chiamata */
         rdpq_text_printf(NULL, 1, 24, 179 + k*11, "%6lu %s", (unsigned long)(call[best].bytes/1024), found);
         call[best].bytes = 0;
     }

@@ -301,7 +301,9 @@ __DWORD__ ___3ab5ch_cdecl(__DWORD__ A1){
 			}
 
 			D(___185a14h_UseWeapons) = 1;
-			eax = ___148cch_cdecl(ebp+0x82, D(esp+0x44)+0xd3, 1, (int *)___185a14h_UseWeapons);
+			{ int yn = D(___185a14h_UseWeapons);	/* stesso ordine di byte di D() */
+			  eax = ___148cch_cdecl(ebp+0x82, D(esp+0x44)+0xd3, 1, &yn);
+			  D(___185a14h_UseWeapons) = yn; }
 
 			if(L(eax) != 0){
 

@@ -48,14 +48,17 @@ static const SDL_Scancode menu_keys[P_COUNT] = {
     [P_A] = SDL_SCANCODE_RETURN, [P_START] = SDL_SCANCODE_RETURN,
     [P_B] = SDL_SCANCODE_ESCAPE,
 };
-/* Nomi: C su/giu scorre le lettere, C destra passa alla successiva, C sinistra cancella. */
+/* Nomi: C su/giu scorre le lettere, C destra avanza (spazio provvisorio, che la
+ * lettera successiva sostituisce), C sinistra cancella. Fuori dalla scrittura di
+ * un nome, C sinistra/destra sono salvataggio/caricamento rapido (F2/F3). */
 static const SDL_Scancode letters[26] = {
 #define L(x) SDL_SCANCODE_##x
     L(A),L(B),L(C),L(D),L(E),L(F),L(G),L(H),L(I),L(J),L(K),L(L),L(M),
     L(N),L(O),L(P),L(Q),L(R),L(S),L(T),L(U),L(V),L(W),L(X),L(Y),L(Z)
 #undef L
 };
-static int letter = -1; /* lettera ancora modificabile */
+enum { W_IDLE = -1, W_SPACE = -2, W_TYPING = -3 };
+static int letter = W_IDLE; /* >= 0: lettera ancora modificabile */
 
 static SDL_Event queue[64];
 static unsigned head, tail, held;
@@ -69,9 +72,24 @@ static void push(Uint32 type, SDL_Scancode sc){
 static void tap(SDL_Scancode sc){ push(SDL_KEYDOWN, sc); push(SDL_KEYUP, sc); }
 
 static void wheel(int step){
-    if(letter >= 0){ tap(SDL_SCANCODE_BACKSPACE); letter = (letter + step + 26) % 26; }
+    if(letter >= 0 || letter == W_SPACE) tap(SDL_SCANCODE_BACKSPACE);
+    if(letter >= 0) letter = (letter + step + 26) % 26;
     else letter = step > 0 ? 0 : 25;
     tap(letters[letter]);
+}
+
+static Uint32 repeat_at[P_COUNT];
+
+/* Come la ripetizione della tastiera PC, nei menu: i cursori scorrono tenendo
+ * premuto. Sinistra/destra circa 25 passi al secondo, su/giu piu' lento. */
+static void autorepeat(void){
+    if(dr_in_race()) return;
+    Uint32 now = SDL_GetTicks();
+    for(int i = P_UP; i <= P_RIGHT; i++){
+        if(!(held & (1u << i)) || !sent[i][0] || (Sint32)(now - repeat_at[i]) < 0) continue;
+        push(SDL_KEYDOWN, sent[i][0]);
+        repeat_at[i] = now + (i >= P_LEFT ? 40 : 150);
+    }
 }
 
 static void poll_pad(void){
@@ -103,13 +121,21 @@ static void poll_pad(void){
         else if(race && i == P_CLEFT){ extern void dr_prof_toggle(void); dr_prof_toggle(); }
         else if(!race && i == P_CUP) wheel(1);
         else if(!race && i == P_CDOWN) wheel(-1);
-        else if(!race && i == P_CRIGHT) letter = -1;
-        else if(!race && i == P_CLEFT){ tap(SDL_SCANCODE_BACKSPACE); letter = -1; }
+        else if(!race && i == P_CRIGHT){
+            if(letter != W_IDLE){ tap(SDL_SCANCODE_SPACE); letter = W_SPACE; }
+            else { sent[i][0] = SDL_SCANCODE_F3; push(SDL_KEYDOWN, sent[i][0]); }
+        }
+        else if(!race && i == P_CLEFT){
+            tap(SDL_SCANCODE_BACKSPACE);
+            if(letter != W_IDLE) letter = W_TYPING;
+            else { sent[i][0] = SDL_SCANCODE_F2; push(SDL_KEYDOWN, sent[i][0]); }
+        }
         else {
             if(race) race_keys(i, sent[i]);
             else { sent[i][0] = menu_keys[i]; sent[i][1] = 0; }
             for(int k=0;k<2;k++) push(SDL_KEYDOWN, sent[i][k]);
-            if(i == P_A || i == P_START) letter = -1;
+            if(i == P_A || i == P_START || i == P_B) letter = W_IDLE;
+            repeat_at[i] = SDL_GetTicks() + 400;
         }
     }
     held = now;
@@ -121,6 +147,7 @@ int SDL_PollEvent(SDL_Event *e){
     static Uint32 last_down;
     static int after_down;
     if(head == tail) poll_pad();
+    if(head == tail) autorepeat();
     if(head == tail) return 0;
     if(after_down && SDL_GetTicks() - last_down < 40) return 0;
     *e = queue[head++ % 64];

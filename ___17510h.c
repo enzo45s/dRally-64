@@ -189,6 +189,10 @@ __DWORD__ ___17510h_cdecl(__POINTER__ A1, __DWORD__ A2, __DWORD__ A3, __POINTER_
 			break;
 		case DR_SCAN_ENTER:
 		case DR_SCAN_KP_ENTER:
+#if defined(DR_CONSOLE)
+			/* lo spazio provvisorio del controller non fa parte del nome */
+			{ int len = strlen((char *)esp); while(len && esp[len-1] == ' ') esp[--len] = 0; }
+#endif
 			ecx = strlen(esp);
 
 			if(ecx > 0) D(esp+0x58) = 0xffffffff;

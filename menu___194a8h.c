@@ -111,7 +111,9 @@ static void menu___194a8h(void){
 			___13248h_cdecl(0xaa, 0xdc, 0x12c, 0x50, 1);
 			___12e78h_v3(___1a1108h___185c0bh, "End current game?", 232, 228);
 			D(esp) = 1;
-			eax = ___148cch_cdecl(0xb4, 0x102, 1, (int *)esp)&0xff;
+			{ int yn = D(esp);	/* stesso ordine di byte di D() */
+			  eax = ___148cch_cdecl(0xb4, 0x102, 1, &yn)&0xff;
+			  D(esp) = yn; }
 
 			if(D(esp)&&eax){
 				
