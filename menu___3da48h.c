@@ -61,6 +61,8 @@ extern __POINTER__ ___1a0fb8h;
 extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
 extern __BYTE__ ___1a1ef8h[];
 
+void __PRESENTSCREEN__(void);
+
 void dr_filmato_prima(void){
 	___12200h();
 	___12a54h();
@@ -78,7 +80,8 @@ void dr_filmato_dopo(void){
 	for(n = 0; n < 0x100; n++) __DISPLAY_SET_PALETTE_COLOR(0, 0, 0, n);
 	__VESA101_SETMODE();
 	memset(___1a112ch__VESA101_ACTIVESCREEN_PTR, 0, 0x4b000);
-	___12cb8h__VESA101_PRESENTSCREEN();
+	___12cb8h__VESA101_PRESENTSCREEN();     /* copia in memoria video */
+	__PRESENTSCREEN__();                     /* e solo questo la mostra: qui si passa a 640x480 */
 	___117f4h();
 	___1240ch();
 	___24548h();
