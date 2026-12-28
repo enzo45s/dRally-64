@@ -42,23 +42,34 @@ static sfx_t *sfx;
 static int nsfx, open_;
 unsigned dr_audio_vuoti, dr_audio_pausa_ms;   /* diagnostica: coda vuota, pausa massima */
 
-static void wave_read(void *ctx, samplebuffer_t *sbuf, int wpos, int wlen, bool seeking){
-    sfx_t *s = ctx;
-    int8_t *dst = samplebuffer_append(sbuf, wlen);
+/* n campioni della forma d'onda a partire da wpos, con segno */
+static void wave_fill(sfx_t *s, int8_t *dst, int wpos, int n){
     if(s->mus >= 0){
-        int n = s->wave.len - wpos;
-        if(n > wlen) n = wlen;
-        if(n < 0) n = 0;
-        if(s->ram) memcpy(dst, s->ram + wpos, n);
-        else if(n) dr_mus_fetch(s->mus, wpos, dst, n);
-        memset(dst + n, 0, wlen - n);
+        int k = s->wave.len - wpos;
+        if(k > n) k = n;
+        if(k < 0) k = 0;
+        if(s->ram) memcpy(dst, s->ram + wpos, k);
+        else if(k) dr_mus_fetch(s->mus, wpos, dst, k);
+        memset(dst + k, 0, n - k);
         return;
     }
-    for(int k=0;k<wlen;k++){
+    for(int k=0;k<n;k++){
         int i = wpos + k;
         if(i >= s->wave.len){ dst[k] = 0; continue; }
         if(i >= s->len) i = 2*s->len - 1 - i;       /* ritorno del ping-pong */
         dst[k] = s->pcm[i] ^ 0x80;                  /* senza segno -> con segno */
+    }
+}
+
+/* Il buffer del mixer e' circolare: un blocco che scavalca la fine puo' essere
+ * lungo al massimo quanto il suo margine (128). Si passa a pezzi, come fa
+ * libdragon per i suoi WAV64. */
+#define PEZZO 64
+static void wave_read(void *ctx, samplebuffer_t *sbuf, int wpos, int wlen, bool seeking){
+    while(wlen > 0){
+        int n = wlen > PEZZO ? PEZZO : wlen;
+        wave_fill(ctx, samplebuffer_append(sbuf, n), wpos, n);
+        wpos += n; wlen -= n;
     }
 }
 
