@@ -66,6 +66,11 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 void ___10b80h_cdecl(const char *, __DWORD__, const char *, __DWORD__, const char *, __DWORD__, __DWORD__);
 __DWORD__ GET_FILE_SIZE(const char *);
 
+#if defined(DR_CONSOLE)
+void dr_filmato_prima(void);
+void dr_filmato_dopo(void);
+#endif
+
 static __BYTE__ helper_color(__DWORD__ eax, __DWORD__ edx){
 
 	eax = edx / 0x10000 * eax;
@@ -425,8 +430,14 @@ void ___3892ch_cdecl(__DWORD__ A1, __DWORD__ A2){
 			eax = GET_FILE_SIZE(strcat(strcpy(esp, ___1a0d60h), "endani0.haf"));
 			if((int)eax > 0){
 
+#if defined(DR_CONSOLE)
+				dr_filmato_prima();
+#endif
 				___10b80h_cdecl("endani0.haf", 1, "tr0-mus.cmf", 2, "endani0e.cmf", 1, 0x78);
 				dRally_Sound_release();
+#if defined(DR_CONSOLE)
+				dr_filmato_dopo();
+#endif
 			}
 
 			dRally_Sound_load(1, "MEN-MUS.CMF", 2, "MEN-SAM.CMF", 5);
@@ -519,8 +530,14 @@ void ___3892ch_cdecl(__DWORD__ A1, __DWORD__ A2){
 
 			if((int)eax > 0){
 
+#if defined(DR_CONSOLE)
+				dr_filmato_prima();
+#endif
 				___10b80h_cdecl("endani0.haf", 0x1, "tr0-mus.cmf", 0x2, "endani0e.cmf", 1, 0x78);
 				dRally_Sound_release();
+#if defined(DR_CONSOLE)
+				dr_filmato_dopo();
+#endif
 			}
 
 			dRally_Sound_load(0x1, "MEN-MUS.CMF", 0x2, "MEN-SAM.CMF", 5);

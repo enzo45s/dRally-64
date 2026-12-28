@@ -1,4 +1,5 @@
 #include "drally.h"
+#include "drally_structs_fixed.h"
 
 #pragma pack(1)
 typedef struct x655_s {
@@ -36,6 +37,59 @@ void ___605deh_cdecl(__DWORD__, __DWORD__);
 void ___10b80h_cdecl(const char *, __DWORD__, const char *, __DWORD__, const char *, __DWORD__, __DWORD__);
 void dRally_Sound_release(void);
 
+#if defined(DR_CONSOLE)
+/* N64: un video passa a 320x240. Farlo con la grafica dei menu caricata spezza
+ * la memoria e al ritorno lo schermo a 640x480 non ci sta. Prima del video si
+ * scarica tutto e dopo si ricarica, come fa il gioco prima e dopo una gara. */
+void ___12200h(void);
+void ___12a54h(void);
+void ___24ec0h(void);
+void ___2fc50h(void);
+void ___117d4h(void);
+void ___117f4h(void);
+void ___1240ch(void);
+void ___24548h(void);
+void ___2faf0h(void);
+void ___12940h(void);
+void ___223c4h(void);
+void ___11564h_cdecl(__BYTE__, __BYTE__, __BYTE__);
+void ___12cb8h__VESA101_PRESENTSCREEN(void);
+void __VESA101_SETMODE();
+void __DISPLAY_SET_PALETTE_COLOR(__DWORD__ b, __DWORD__ g, __DWORD__ r, __DWORD__ n);
+extern __BYTE__ ___1a01e0h[];
+extern __POINTER__ ___1a0fb8h;
+extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
+extern __BYTE__ ___1a1ef8h[];
+
+void dr_filmato_prima(void){
+	___12200h();
+	___12a54h();
+	___24ec0h();
+	___2fc50h();
+}
+
+void dr_filmato_dopo(void){
+	racer_t * s_6c = (racer_t *)___1a01e0h;
+	__BYTE__ * color;
+	int n;
+
+	___117d4h();
+	/* lo schermo grande si prende per primo, a memoria libera */
+	for(n = 0; n < 0x100; n++) __DISPLAY_SET_PALETTE_COLOR(0, 0, 0, n);
+	__VESA101_SETMODE();
+	memset(___1a112ch__VESA101_ACTIVESCREEN_PTR, 0, 0x4b000);
+	___12cb8h__VESA101_PRESENTSCREEN();
+	___117f4h();
+	___1240ch();
+	___24548h();
+	___2faf0h();
+	___12940h();
+	color = (__BYTE__ *)___1a0fb8h+3*s_6c[D(___1a1ef8h)].color;
+	___11564h_cdecl(color[0], color[1], color[2]);
+	___223c4h();
+}
+#endif
+
 static __BYTE__ helper_color(__DWORD__ eax, __DWORD__ edx){
 
 	eax = edx / 0x10000 * eax;
@@ -57,12 +111,6 @@ void menu___3da48h(void){
 		strcat(esp, ___1a0d60h);
 		strcat(esp, "sanim.haf");
 		D(esp+0x6c) = !!GET_FILE_SIZE(esp);
-#if defined(DR_CONSOLE)
-		/* N64: la dimostrazione non rimostra il video d'apertura. Il video passa
-		 * a 320x240 con la grafica dei menu caricata, e al ritorno non si
-		 * trovano piu' due blocchi da 600 KB per lo schermo a 640x480. */
-		D(esp+0x6c) = 0;
-#endif
 		ebp = 0x32;
 		edx = 0x640000;
 		memcpy(___1a1124h__VESA101h_ScreenBufferA, ___1a112ch__VESA101_ACTIVESCREEN_PTR, 0x4b000);
@@ -119,8 +167,17 @@ void menu___3da48h(void){
 			if(D(esp+0x6c) == 1){
 
 				dRally_Sound_release();
+#if defined(DR_CONSOLE)
+				dr_filmato_prima();
+#endif
 				___10b80h_cdecl("sanim.haf", 1, "tr0-mus.cmf", 2, "sanim-e.cmf", 1, 0x78);
 				dRally_Sound_release();
+#if defined(DR_CONSOLE)
+				dr_filmato_dopo();
+				___2b318h();
+				/* la copia del menu ripristinata all'uscita dalla dimostrazione */
+				memcpy(___1a1124h__VESA101h_ScreenBufferA, ___1a112ch__VESA101_ACTIVESCREEN_PTR, 0x4b000);
+#endif
 				dRally_Sound_load(1, "MEN-MUS.CMF", 2, "MEN-SAM.CMF", 5);
 				dRally_Sound_setMusicVolume(___24cc58h_msx_volume);
 				dRally_Sound_setEffectsVolume(___24cc54h_sfx_volume);
