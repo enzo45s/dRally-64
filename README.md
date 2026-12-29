@@ -1,4 +1,4 @@
-# Death Rally 64
+# dRally-64
 
 An unofficial Nintendo 64 port of **Death Rally** (Remedy / Apogee, 1996), built with
 [libdragon](https://github.com/DragonMinded/libdragon) on top of
