@@ -36,6 +36,9 @@ __POINTER__ dRally_Assets_loadDecode(const char * bpa, const char * name, int si
 		void dr_patch_quicksave(__BYTE__ *);
 		void dr_patch_signup(__BYTE__ *, const __BYTE__ *);
 		void dr_patch_logo(__BYTE__ *, const __BYTE__ *);
+		void dr_patch_chicken(__BYTE__ *);
+
+		if(!strcmp(name, "escbox.bpk")) dr_patch_chicken(rslt);
 
 		if(!strcmp(name, "menubg5.bpk")){
 

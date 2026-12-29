@@ -170,3 +170,34 @@ void dr_patch_licence(uint8_t *img){
     for(int r=0;r<3;r++) for(int y=0;y<GH;y++) for(int x=0;x<LW;x++)
         if(out[r][y][x]) LP(img,x,base[r]-BASE+y) = out[r][y][x];
 }
+
+/* "PRESS / ESC TO / CHICKEN OUT" (sfida finale, escbox 115x104) -> "B TO".
+ * La B in quel carattere non c'e': ha l'asta e le pance delle altre maiuscole.
+ * "TO" e' quella originale; lo sfondo si riprende da righe vuote con lo stesso
+ * passo del puntinato (8). Indici >= 6: lettera; sotto: sfondo. */
+void dr_patch_chicken(uint8_t *img){
+    enum { BW = 115, TO_X = 68, TO_W = 23, BX = 37, GAP = 8, Y = 34, H = 11 };
+    static const uint8_t B[H][11] = {
+        {10,13,13,13,13,13,13,13,12, 8, 0},
+        { 8,15,15,15,15,15,15,15,15,15,11},
+        { 8,15,15,15,13,13,13,14,15,15,15},
+        { 8,15,15,15, 0, 0, 0, 0,15,15,15},
+        { 8,15,15,15,13,13,13,15,15,15,11},
+        { 8,15,15,15,15,15,15,15,15,11, 0},
+        { 8,15,15,15,13,13,13,14,15,15,13},
+        { 8,15,15,15, 0, 0, 0, 0,15,15,15},
+        { 8,15,15,15,13,13,13,14,15,15,15},
+        { 8,15,15,15,15,15,15,15,15,15,11},
+        {10,13,13,13,13,13,13,13,12, 8, 0},
+    };
+    static uint8_t old[BW*(H+2)];
+    memcpy(old, img + BW*(Y-1), sizeof(old));
+    for(int y=Y-1;y<=Y+H;y++) memcpy(img + BW*y + 8, img + BW*(24 + (y-24)%8) + 8, 100);
+    for(int y=0;y<H;y++)
+        for(int x=0;x<11;x++) if(B[y][x]) img[BW*(Y+y) + BX + x] = B[y][x];
+    for(int y=0;y<H+2;y++)
+        for(int x=0;x<TO_W;x++){
+            uint8_t v = old[BW*y + TO_X + x];
+            if(v >= 6) img[BW*(Y-1+y) + BX + 11 + GAP + x] = v;
+        }
+}
