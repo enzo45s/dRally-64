@@ -8,6 +8,8 @@
 #include <string.h>
 #include "logo.h"
 void old_bpa_read(const char *, void *, const char *);
+/* comporre il logo dura a lungo: la musica va rifornita durante il calcolo */
+void dr_audio_update(void);
 #include "logo64.h"
 
 enum { W = 640, RIGA0 = 8, RIGA1 = 67,          /* righe toccate */
@@ -88,6 +90,7 @@ static void componi(uint8_t *img, const uint8_t *pal, int menu){
     memset(usato, 0, sizeof(usato));
     for(int i=W*RIGA0;i<W*RIGA1;i++) usato[img[i]] = 1;
     for(int y=RIGA0;y<RIGA1;y++){
+        dr_audio_update();
         for(int x=0;x<W;x++) orig[x] = out[x] = colore[img[W*y+x]];
 
         /* "DEATH RALLY" piu' stretto */
@@ -154,6 +157,7 @@ static void componi(uint8_t *img, const uint8_t *pal, int menu){
         /* al colore piu' vicino. Scritta e fiamme usano solo i colori del banner
          * (rampa 0x60-0x7F e i pochi neri gia' presenti); il 64 anche i suoi */
         for(int x=0;x<W;x++){
+            if(!(x & 63)) dr_audio_update();
             if(!memcmp(&out[x], &orig[x], sizeof(rgb_t))) continue;
             int cifra = x >= CX-3 && x < CX+CW+3 && cifre[x-CX+3];
             uint32_t k = 0x1000000u | ((uint32_t)cifra<<25) | (out[x].r<<16) | (out[x].g<<8) | out[x].b;
