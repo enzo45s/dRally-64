@@ -35,6 +35,14 @@ __POINTER__ dRally_Assets_loadDecode(const char * bpa, const char * name, int si
 	{
 		void dr_patch_quicksave(__BYTE__ *);
 		void dr_patch_signup(__BYTE__ *, const __BYTE__ *);
+		void dr_patch_logo(__BYTE__ *, const __BYTE__ *);
+
+		if(!strcmp(name, "menubg5.bpk")){
+
+			static __BYTE__ pal[0x300];
+			old_bpa_read(bpa, pal, "menu.pal");
+			dr_patch_logo(rslt, pal);
+		}
 
 		if(!strcmp(name, "shoptxt1.bpk")||!strcmp(name, "blacktx1.bpk")) dr_patch_quicksave(rslt);
 		if(!strcmp(name, "entertx2.bpk")){
