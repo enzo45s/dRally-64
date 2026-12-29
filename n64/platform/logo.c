@@ -38,6 +38,13 @@ static rgb_t tira(const rgb_t *s, int n, int m, int i){
     return o;
 }
 
+/* Voci di palette sempre uguali nei menu. Vengono riscritte: 0x10-0x1F
+ * (lampeggio), 0x40-0x5F e 0xE0-0xFF (colori delle auto nelle classifiche),
+ * 0xB0-0xB6 (evidenziazione), 0xC0-0xDF (sfumatura dello sfondo). */
+static int fisso(int i){
+    return i < 0x10 || (i >= 0x20 && i < 0x40) || (i >= 0x60 && i < 0xb0) || (i >= 0xb7 && i < 0xc0);
+}
+
 void dr_patch_logo(uint8_t *img, const uint8_t *pal){
     rgb_t colore[256];
     for(int i=0;i<256;i++){
@@ -132,7 +139,7 @@ void dr_patch_logo(uint8_t *img, const uint8_t *pal){
         /* al colore di palette piu' vicino. Scritta e fiamme usano solo i colori
          * del banner (rampa 0x60-0x7F, che resta accesa quando il gioco scurisce
          * lo sfondo dietro a un popup). Per il rosso del 64 serve il resto della
-         * palette, meno le voci che il menu cambia (0x40-0x5F, 0xB0-0xB6). */
+         * palette, ma solo le voci che nessuna schermata riscrive (vedi fisso). */
         for(int x=0;x<W;x++){
             if(!memcmp(&out[x], &orig[x], sizeof(rgb_t))) continue;
             int cifra = x >= CX-3 && x < CX+CW+3 && cifre[x-CX+3];
@@ -141,8 +148,7 @@ void dr_patch_logo(uint8_t *img, const uint8_t *pal){
             if(chiave[h] != k){
                 int meglio = 0, dist = 1<<30;
                 for(int i=0;i<256;i++){
-                    if(cifra ? (i >= 0x40 && i < 0x60) || (i >= 0xb0 && i <= 0xb6)
-                             : !(i >= 0x60 && i < 0x80) && !usato[i]) continue;
+                    if(cifra ? !fisso(i) : !(i >= 0x60 && i < 0x80) && !usato[i]) continue;
                     int dr = colore[i].r-out[x].r, dg = colore[i].g-out[x].g, db = colore[i].b-out[x].b;
                     int d = dr*dr+dg*dg+db*db;
                     if(d < dist){ dist = d; meglio = i; }
