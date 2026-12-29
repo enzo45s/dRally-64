@@ -57,7 +57,7 @@ int dr_prof_percent(void){ return running ? count * 100 / NSAMP : -1; }
 
 /* Chiamata dal video a ogni fotogramma: a raccolta finita mostra il rapporto. */
 void dr_prof_frame(rdpq_font_t *font){
-    extern volatile uint64_t dr_visible_ms;
+    extern volatile uint64_t dr_visible_ms; extern volatile int dr_black;
     if(!running || count < NSAMP) return;
     running = 0;
     total = count; nfunc = 0; other = 0;
@@ -81,7 +81,7 @@ void dr_prof_frame(rdpq_font_t *font){
     while(1){
         joypad_poll();
         if(joypad_get_buttons_pressed(JOYPAD_PORT_1).a) break;
-        dr_visible_ms = get_ticks_ms();        /* per il guardiano */
+        dr_visible_ms = get_ticks_ms(); dr_black = 0;   /* per il guardiano */
         wait_ms(20);
     }
 }

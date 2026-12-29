@@ -36,6 +36,7 @@ static void fpu_handler(exception_t *e){
 static char last[1600]; static int used;
 volatile unsigned dr_frames, dr_polls;
 volatile uint64_t dr_visible_ms;
+volatile int dr_black = 1;     /* l'ultimo fotogramma mostrato era nero */
 
 static int keep_out(char *s, unsigned int len){
     for(unsigned i=0;i<len;i++){
@@ -57,7 +58,9 @@ void dr_dump(const char *why, uint32_t pc){
 }
 
 static void watchdog(int ovfl){
-    if(get_ticks_ms() - dr_visible_ms > 30000) dr_dump("Schermo nero da 30 s", C0_EPC());
+    /* una schermata ferma in attesa di un tasto (Credits) non ridisegna: conta
+     * solo se l'ultimo fotogramma mostrato era davvero nero */
+    if(dr_black && get_ticks_ms() - dr_visible_ms > 30000) dr_dump("Schermo nero da 30 s", C0_EPC());
 }
 
 void __wrap_exit(int code){ dr_dump("Il gioco e' uscito", 0); while(1){} }

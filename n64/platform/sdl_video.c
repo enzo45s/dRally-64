@@ -119,7 +119,11 @@ void SDL_RenderPresent(SDL_Renderer *r){
     data_cache_hit_writeback(tlut, sizeof(tlut));
     extern volatile unsigned dr_frames; extern volatile uint64_t dr_visible_ms;
     dr_frames++;
-    for(int i=0;i<256;i++) if(tlut[i] != 1){ dr_visible_ms = get_ticks_ms(); break; }
+    { extern volatile int dr_black; int nero = 1;
+      for(int i=0;i<256;i++) if(tlut[i] != 1){ nero = 0; break; }
+      /* il conto parte dal primo fotogramma nero, non dall'ultimo disegno */
+      if(!nero || !dr_black) dr_visible_ms = get_ticks_ms();
+      dr_black = nero; }
 
     surface_t src = surface_make(pixels, FMT_CI8, w, h, pitch);
     uint64_t t1 = get_ticks();

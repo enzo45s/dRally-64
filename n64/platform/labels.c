@@ -9,7 +9,7 @@
 #define PX(p,x,y) ((p)[W*(y)+(x)])
 
 /* "F2 - QUICK SAVE" / "F3 - QUICK LOAD" -> "C LEFT - QUICK SAVE" /
- * "C RIGHT - QUICK LOAD", allineate a destra. Le lettere sono quelle delle due
+ * "C RIGHT - QUICK LOAD", allineate a destra, dentro le colonne che la VI mostra. Le lettere sono quelle delle due
  * righe originali (righe di 8 pixel); T, R, G e H, che non ci sono, hanno la
  * sola maschera e prendono il colore della I riga per riga. */
 static const struct { char c; uint8_t w; uint16_t x; uint8_t y, riga[8]; } voci[] = {
@@ -39,7 +39,7 @@ static int voce(char c){
 }
 void dr_patch_quicksave(uint8_t *img){
     static const char *const testo[2] = { "C LEFT - QUICK SAVE", "C RIGHT - QUICK LOAD" };
-    enum { SPAZIO = 5, DESTRA = 639, IX = 574 };
+    enum { SPAZIO = 4, DESTRA = 632, IX = 574 };
     static uint8_t old[W*16];
     memcpy(old, img, sizeof(old));
     int largo = 0;
