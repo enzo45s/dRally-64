@@ -216,7 +216,7 @@ static void controls_row(int r, const char *nome, const char *tasto){
 
 static void helper_controls(void){
 
-	static const char *const nome[DR_AZIONI] = { "Accelerate", "Brake", "Machine Gun", "Turbo Boost", "Drop Mine", "Horn" };
+	static const char *const nome[DR_AZIONI] = { "Accelerate", "Brake", "Machine Gun", "Turbo Boost", "Drop Mine", "Horn", "Toggle Status Bar" };
 	int i, opt;
 
 	D(___185a5ch+6*0x1c+0x00) = DR_AZIONI + 2;				/* righe */

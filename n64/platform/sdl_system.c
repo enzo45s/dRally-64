@@ -30,16 +30,16 @@ enum { P_UP, P_DOWN, P_LEFT, P_RIGHT, P_A, P_B, P_Z, P_R, P_L, P_START,
  * quello di kb_control_t: turbo, clacson, sx, dx, freno, mine, gas, mitra. */
 extern const uint32_t ___1a1140h[8];
 extern uint8_t dR_Scancodes[SDL_NUM_SCANCODES];
-enum { K_TURBO, K_HORN, K_LEFT, K_RIGHT, K_BRAKE, K_MINE, K_GAS, K_GUN };
+enum { K_TURBO, K_HORN, K_LEFT, K_RIGHT, K_BRAKE, K_MINE, K_GAS, K_GUN, K_STATUS };  /* K_STATUS: TAB, non rimappabile su PC */
 static SDL_Scancode bound(int k){
     for(int sc=1; sc<SDL_NUM_SCANCODES; sc++) if(dR_Scancodes[sc] == ___1a1140h[k]) return sc;
     return SDL_SCANCODE_UNKNOWN;
 }
 /* Assegnazione dei tasti di gara: per ogni azione (DR_A_*) il pulsante. */
 #include "../../dr_pad.h"
-uint8_t dr_bind[DR_AZIONI] = { P_A, P_B, P_Z, P_R, P_L, P_CDOWN };
-static const uint8_t kazione[DR_AZIONI] = { K_GAS, K_BRAKE, K_GUN, K_TURBO, K_MINE, K_HORN };
-static const uint8_t dr_bind_def[DR_AZIONI] = { P_A, P_B, P_Z, P_R, P_L, P_CDOWN };
+uint8_t dr_bind[DR_AZIONI] = { P_A, P_B, P_Z, P_R, P_L, P_CDOWN, P_CUP };
+static const uint8_t kazione[DR_AZIONI] = { K_GAS, K_BRAKE, K_GUN, K_TURBO, K_MINE, K_HORN, K_STATUS };
+static const uint8_t dr_bind_def[DR_AZIONI] = { P_A, P_B, P_Z, P_R, P_L, P_CDOWN, P_CUP };
 static const char *const pnomi[P_COUNT] = {
     [P_A]="A", [P_B]="B", [P_Z]="Z", [P_R]="R", [P_L]="L",
     [P_CUP]="C-UP", [P_CDOWN]="C-DOWN", [P_CLEFT]="C-LEFT", [P_CRIGHT]="C-RIGHT" };
@@ -54,18 +54,25 @@ void dr_bind_set(int azione, int p){
 }
 /* In dr.cfg sta nel campo del vecchio joystick PC (gp_accelerate), con una firma. */
 uint32_t dr_bind_pack(void){
-    uint32_t v = 0xC5000000u;
+    uint32_t v = 0xD0000000u;
     for(int i=0;i<DR_AZIONI;i++) v |= (uint32_t)dr_bind[i] << (4*i);
     return v;
 }
 void dr_bind_unpack(uint32_t v){
     dr_bind_default();
-    if((v >> 24) != 0xC5) return;
+    int n;
+    if((v >> 28) == 0xD) n = DR_AZIONI;
+    else if((v >> 24) == 0xC5) n = DR_A_STATUS;     /* salvataggio della 1.0: 6 azioni */
+    else return;
     uint8_t b[DR_AZIONI]; unsigned usati = 0;
-    for(int i=0;i<DR_AZIONI;i++){
+    for(int i=0;i<n;i++){
         b[i] = (v >> (4*i)) & 15;
         if(!assegnabile(b[i]) || (usati & (1u << b[i]))) return;
         usati |= 1u << b[i];
+    }
+    if(n == DR_A_STATUS){   /* C su se libero, altrimenti il primo pulsante libero */
+        static const uint8_t scelte[] = { P_CUP, P_CLEFT, P_CRIGHT, P_CDOWN, P_L, P_R, P_Z, P_B, P_A };
+        for(int i=0;;i++) if(!(usati & (1u << scelte[i]))){ b[DR_A_STATUS] = scelte[i]; break; }
     }
     memcpy(dr_bind, b, sizeof(b));
 }
@@ -78,7 +85,7 @@ static void race_keys(int p, SDL_Scancode out[2]){
     case P_RIGHT: out[0] = bound(K_RIGHT); break;
     case P_START: out[0] = SDL_SCANCODE_ESCAPE; break;
     }
-    for(int i=0;i<DR_AZIONI;i++) if(dr_bind[i] == p) out[0] = bound(kazione[i]);
+    for(int i=0;i<DR_AZIONI;i++) if(dr_bind[i] == p) out[0] = kazione[i] == K_STATUS ? SDL_SCANCODE_TAB : bound(kazione[i]);
     if(p == P_A) out[1] = SDL_SCANCODE_RETURN;   /* "press A" nelle finestre */
 }
 static const SDL_Scancode menu_keys[P_COUNT] = {

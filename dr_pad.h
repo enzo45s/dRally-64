@@ -2,7 +2,7 @@
 #ifndef DR_PAD_H
 #define DR_PAD_H
 #include <stdint.h>
-enum { DR_A_GAS, DR_A_FRENO, DR_A_MITRA, DR_A_TURBO, DR_A_MINA, DR_A_CLACSON, DR_AZIONI };
+enum { DR_A_GAS, DR_A_FRENO, DR_A_MITRA, DR_A_TURBO, DR_A_MINA, DR_A_CLACSON, DR_A_STATUS, DR_AZIONI };
 const char *dr_bind_nome(int azione);
 void dr_bind_default(void);
 void dr_bind_set(int azione, int pulsante);

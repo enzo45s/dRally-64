@@ -92,15 +92,15 @@ static const char * MSG_CONNECTION_LOST[9] = {
 };
 
 #if defined(DR_CONSOLE)
-static char welcome_tasti[3][48];
+static char welcome_tasti[4][48];
 static const char * MSG_WELCOME[9] = {
 	[0] = "     WELCOME TO DEATH RALLY!    ",
 	[1] = "                                ",
 	[2] = welcome_tasti[0],
 	[3] = welcome_tasti[1],
 	[4] = welcome_tasti[2],
-	[5] = "   STICK - STEERING             ",
-	[6] = "   START - ABORT RACE           ",
+	[5] = welcome_tasti[3],
+	[6] = " STICK - STEER  START - ABORT   ",
 	[7] = "                                ",
 	[8] = "      PRESS A TO CONTINUE       ",
 };
@@ -184,6 +184,8 @@ void race_msg(int msg_no){
                 for(int c=0;c<2;c++) snprintf(col[c], sizeof(col[c]), "%s - %s", dr_bind_nome(2*r+c), nome[2*r+c]);
                 snprintf(welcome_tasti[r], sizeof(welcome_tasti[r]), " %-16.16s%-15.15s", col[0], col[1]);
             }
+            snprintf(welcome_tasti[3], sizeof(welcome_tasti[3]), " %s - TOGGLE STATUS BAR%*s",
+                     dr_bind_nome(DR_A_STATUS), (int)(11 - strlen(dr_bind_nome(DR_A_STATUS))), "");
         }
 #endif
         printmsg(MSG_WELCOME);

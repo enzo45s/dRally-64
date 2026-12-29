@@ -4,7 +4,7 @@ An unofficial Nintendo 64 port of **Death Rally** (Remedy / Apogee, 1996), built
 [libdragon](https://github.com/DragonMinded/libdragon) on top of
 [dRally](https://github.com/urxp/dRally), urxp's open source reimplementation of the game engine.
 
-N64 port by **Enzo45s** a.k.a. **the_delta_machine**, 2027. Version **1.0**.
+N64 port by **Enzo45s** a.k.a. **the_delta_machine**, 2027. Version **1.1**.
 
 **No game data is included and no ROM is distributed.** You build the ROM yourself
 from your own copy of the game. This project is not affiliated with or endorsed by
@@ -62,6 +62,7 @@ The race buttons can be changed in **Configure > Configure Controls**. Defaults:
 | R | Turbo | |
 | L | Drop mine | |
 | C-Down | Horn | |
+| C-Up | Toggle status bar | |
 | Start | Abort race window | Confirm |
 | C-Left / C-Right | | Quick save / quick load (shop) |
 

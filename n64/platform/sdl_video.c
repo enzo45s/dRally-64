@@ -51,7 +51,10 @@ static float zoom_margin(void){ return (100 - dr_zoom_percent) / 200.0f; }  /* p
 static void set_mode(void){
     if(mode_w == logical_w && mode_h == logical_h) return;
     if(mode_w){ rspq_wait(); display_close(); }
-    resolution_t res = logical_w > 320 ? RESOLUTION_640x480 : RESOLUTION_320x240;
+    /* In gara il framebuffer e' 320x200 e l'uscita video lo
+     * distende su tutto lo schermo 4:3, come il VGA del PC. */
+    resolution_t res = logical_w > 320 ? RESOLUTION_640x480
+                     : (resolution_t){ .width = 320, .height = 200, .interlaced = INTERLACE_OFF };
     res.overscan_margin = zoom_margin();
     display_init(res, DEPTH_16_BPP, logical_w > 320 ? 2 : 3, GAMMA_NONE, FILTERS_RESAMPLE);
     mode_w = logical_w; mode_h = logical_h;
@@ -105,6 +108,9 @@ void SDL_RenderPresent(SDL_Renderer *r){
     /* il buffer di gara e' 320x200, lo schermo in letterbox 320x240: il blit va centrato */
     int w = direct ? 320 : s->w, h = direct ? 200 : s->h;
     direct = NULL;
+    /* Pause e dissolvenze arrivano in un 320x240 con le bande gia'
+     * dentro: si prendono le 200 righe centrali */
+    if(logical_w <= 320 && h == 240){ pixels = (uint8_t *)pixels + pitch*20; h = 200; }
     if((uintptr_t)pixels & 7){
         if(!bounce) bounce = memalign(16, 640*480);
         for(int y=0;y<h;y++) memcpy(bounce + w*y, (uint8_t *)pixels + pitch*y, w);
@@ -135,14 +141,15 @@ void SDL_RenderPresent(SDL_Renderer *r){
     rdpq_set_mode_standard();
     rdpq_mode_tlut(TLUT_RGBA16);
     rdpq_tex_upload_tlut(tlut, 0, 256);
-    rdpq_tex_blit(&src, (logical_w - w)/2, (logical_h - h)/2, NULL);
+    { int alto = logical_w > 320 ? logical_h : 200;
+      rdpq_tex_blit(&src, (logical_w - w)/2, alto > h ? (alto - h)/2 : 0, NULL); }
     if(dr_logo_ok && w == 640 && h == 480 && logical_w == 640) logo_sopra(&src, pixels, pitch, s->format->palette->colors[0x7f].r);
     static rdpq_font_t *font;
     int profiling = dr_prof_percent();
     if((dr_show_stats || profiling >= 0) && !font){
         font = rdpq_font_load_builtin(FONT_BUILTIN_DEBUG_MONO); rdpq_text_register_font(1, font);
     }
-    if(profiling >= 0) rdpq_text_printf(NULL, 1, 104, 210, "profilo %d%%", profiling);
+    if(profiling >= 0) rdpq_text_printf(NULL, 1, 104, 180, "profilo %d%%", profiling);
     if(dr_show_stats && mode_w == 320){
         extern volatile unsigned dr_fpu_fixes;
         extern unsigned dr_audio_ram_kb, dr_audio_rom;

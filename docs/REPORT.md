@@ -1,6 +1,6 @@
 # dRally-64: porting report
 
-Version 1.0, developed between 26 and 29 December 2026 by Enzo45s.
+Version 1.1, developed between 26 and 29 December 2026 by Enzo45s.
 
 ## Starting point
 
@@ -30,6 +30,9 @@ RSP mixer and the Expansion Pak is required.
 7. **Memory.** A dedicated area for the game, and menus unloaded and reloaded around the
    videos.
 8. **Finishing touches.** DEATH RALLY 64 logo, credits, startup logos, hidden check screen.
+9. **Version 1.1.** The race picture now fills the 4:3 screen: the 320x200 framebuffer is
+   stretched by the video output, as VGA monitors did, instead of being shown with black
+   bars. The status bar toggle of the PC game (TAB) is now a remappable control.
 
 ## Main problems and solutions
 

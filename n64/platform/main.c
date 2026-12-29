@@ -89,7 +89,7 @@ static void boot_check(void){
 
     console_init(); console_set_render_mode(RENDER_MANUAL);
     console_clear();
-    printf("Death Rally 64 - versione 1.0\n\n");
+    printf("Death Rally 64 - versione 1.1\n\n");
     for(int i=0;i<17;i++) printf("%-18s %ld\n", files[i], n[i]);
     if(saves < 0) printf("\nSRAM: NON rilevata (niente salvataggi)");
     else printf("\nSRAM: ok, file salvati: %d", saves);
