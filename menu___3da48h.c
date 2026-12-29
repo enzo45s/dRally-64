@@ -51,7 +51,8 @@ void ___1240ch(void);
 void ___24548h(void);
 void ___2faf0h(void);
 void ___12940h(void);
-void ___223c4h(void);
+void ___135fch(__DWORD__, __DWORD__, __DWORD__, __DWORD__);
+void ___23230h(void);
 void ___11564h_cdecl(__BYTE__, __BYTE__, __BYTE__);
 void ___12cb8h__VESA101_PRESENTSCREEN(void);
 void __VESA101_SETMODE();
@@ -70,6 +71,7 @@ void dr_filmato_prima(void){
 	___2fc50h();
 }
 
+extern __POINTER__ ___1a1138h__VESA101_BACKGROUND;
 void dr_filmato_dopo(void){
 	racer_t * s_6c = (racer_t *)___1a01e0h;
 	__BYTE__ * color;
@@ -89,7 +91,11 @@ void dr_filmato_dopo(void){
 	___12940h();
 	color = (__BYTE__ *)___1a0fb8h+3*s_6c[D(___1a1ef8h)].color;
 	___11564h_cdecl(color[0], color[1], color[2]);
-	___223c4h();
+	/* la schermata di base del menu principale: sfondo, titolo e messaggi.
+	 * (___223c4h, la Hall Of Fame, qui non va: iscrive il pilota corrente.) */
+	memcpy(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a1138h__VESA101_BACKGROUND, 0x4b000);
+	___135fch(0, 371, 639, 109);
+	___23230h();
 }
 #endif
 

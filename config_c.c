@@ -17,6 +17,9 @@ enum e_difficulty {
 };
 
 static void CONFIG_DEFAULT(void);
+#if defined(DR_CONSOLE)
+static void hof_pulisci(void);
+#endif
 unsigned GET_FILE_SIZE(const char *);
 void dRally_System_clean(void);
 int rand_watcom106(void);
@@ -206,6 +209,9 @@ void CONFIG_READ(void){
             if (hof->difficulty > PETROL_IN_MY_VEINS) hof->difficulty = __builtin_bswap32(hof->difficulty);
             if (hof->difficulty > PETROL_IN_MY_VEINS) hof->difficulty = I_LIVE_TO_RIDE;
         }
+#if defined(DR_CONSOLE)
+        hof_pulisci();
+#endif
         ___1a1140h.accelerate = SDL_SwapLE32(cfg->kb_accelerate);
         ___1a1140h.brake = SDL_SwapLE32(cfg->kb_brake);
         ___1a1140h.steer_left = SDL_SwapLE32(cfg->kb_steer_left);
@@ -359,6 +365,30 @@ static const char hof_default_names[10][12] = {
     "SAM SPEED ", "JANE HONDA", "DUKE NUKEM", "NASTY NICK", "MOTOR MARY",
     "MAD MAC   ", "MATT MILER", "CLINT WEST", "LEE VICE  ", "DARK RYDER"
 };
+
+#if defined(DR_CONSOLE)
+/* Fino alla diagnostica 40 la dimostrazione (Show Preview) iscriveva in
+ * classifica un pilota senza nome: si tolgono quelle righe e in fondo tornano
+ * i piloti predefiniti che erano stati spinti fuori. */
+static void hof_pulisci(void){
+
+    int n, d, k, m = 0;
+
+    for(n = 0; n < 10; n++){
+        if(___1a0e28h[n].name[0] == 0 && ___1a0e28h[n].races == 0) continue;
+        if(m != n) memcpy(&___1a0e28h[m], &___1a0e28h[n], sizeof(___1a0e28h[0]));
+        m++;
+    }
+    for(d = 0; d < 10 && m < 10; d++){
+        for(k = 0; k < m; k++) if(strncmp(___1a0e28h[k].name, hof_default_names[d], 12) == 0) break;
+        if(k < m) continue;
+        strcpy(___1a0e28h[m].name, hof_default_names[d]);
+        ___1a0e28h[m].races = d*0x10+0x32;
+        ___1a0e28h[m].difficulty = I_LIVE_TO_RIDE;
+        m++;
+    }
+}
+#endif
 
 static void CONFIG_DEFAULT(void){
 
