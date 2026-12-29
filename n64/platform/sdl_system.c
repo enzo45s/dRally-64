@@ -164,8 +164,9 @@ static void poll_pad(void){
     joypad_buttons_t b = in.btn;
     extern volatile unsigned dr_polls; void dr_dump(const char *, uint32_t);
     dr_polls++;
-    /* L + R + Z tenuti insieme: schermata di diagnostica a richiesta */
-    if(b.l && b.r && b.z) dr_dump("Diagnostica richiesta (L+R+Z)", 0);
+    /* L + R + Z nella finestra di abbandono: schermata di diagnostica a
+     * richiesta. Non in corsa: sono mine, turbo e mitra, si premono insieme. */
+    if(b.l && b.r && b.z && dr_abort_popup && dr_in_race()) dr_dump("Diagnostica richiesta (L+R+Z)", 0);
     unsigned now = 0;
 #define SET(p,c) if(c) now |= 1u << (p)
     SET(P_UP,    b.d_up    || in.stick_y >  40);
