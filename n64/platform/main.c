@@ -70,7 +70,7 @@ static void boot_screen(void){
         "TR8.BPA","TR9.BPA","CINEM/SANIM.HAF","CINEM/ENDANI.HAF","CINEM/ENDANI0.HAF" };
     console_init(); console_set_render_mode(RENDER_MANUAL);
     console_clear();
-    printf("dRally N64 - diagnostica 44\n\n");
+    printf("dRally N64 - diagnostica 45\n\n");
     int missing = 0;
     for(int i=0;i<17;i++){
         char path[64]; snprintf(path, sizeof(path), "rom:/%s", files[i]);

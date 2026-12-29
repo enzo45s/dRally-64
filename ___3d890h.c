@@ -22,6 +22,10 @@ void ___3d890h(void){
 	___3d154h("startscr.pal");
 	old_bpa_read("MENU.BPA", ___1a54d0h, "startscr.bpk");
 	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
+#if defined(DR_CONSOLE)
+	void dr_patch_titolo(__BYTE__ *);
+	dr_patch_titolo(___1a112ch__VESA101_ACTIVESCREEN_PTR);
+#endif
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
 	__WAIT_5();

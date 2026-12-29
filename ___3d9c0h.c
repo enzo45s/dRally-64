@@ -1,3 +1,4 @@
+#include <string.h>
 #include "drally.h"
 #include "drally_keyboard.h"
 
@@ -23,6 +24,10 @@ int ___3d9c0h_cdecl(const char * A1, const char * A2, int A3){
 	___3d154h(A1);
 	old_bpa_read("MENU.BPA", ___1a54d0h, A2);
 	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
+#if defined(DR_CONSOLE)
+	void dr_patch_titolo(__BYTE__ *);
+	if(!strcmp(A2, "startscr.bpk")) dr_patch_titolo(___1a112ch__VESA101_ACTIVESCREEN_PTR);
+#endif
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
 	n = 0x3c*A3;

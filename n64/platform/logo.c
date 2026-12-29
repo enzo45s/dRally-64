@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "logo.h"
+void old_bpa_read(const char *, void *, const char *);
 #include "logo64.h"
 
 enum { W = 640, RIGA0 = 8, RIGA1 = 67,          /* righe toccate */
@@ -56,7 +57,9 @@ static void colori_logo(void){
     memcpy(dr_logo_col+24, altri, sizeof(altri));
 }
 
-void dr_patch_logo(uint8_t *img, const uint8_t *pal){
+/* menu != 0: banner di menubg5; altrimenti la schermata del titolo, che ha una
+ * palette sua e che il gioco non riscrive (si possono usare tutti i colori). */
+static void componi(uint8_t *img, const uint8_t *pal, int menu){
     rgb_t colore[256];
     for(int i=0;i<256;i++){
         colore[i].r = (pal[3*i] > 63 ? 63 : pal[3*i])*255/63;
@@ -66,7 +69,7 @@ void dr_patch_logo(uint8_t *img, const uint8_t *pal){
     enum { TAP = 8 };
     float (*peso)[TAP] = malloc(LARGO*sizeof(*peso));
     if(!peso) return;                       /* senza memoria resta il logo originale */
-    colori_logo();
+    if(menu) colori_logo();
     const float scala = (float)(SX1-SX0)/LARGO;
     for(int x=0;x<LARGO;x++){
         float c = (x+.5f)*scala, tot = 0;
@@ -158,8 +161,8 @@ void dr_patch_logo(uint8_t *img, const uint8_t *pal){
             if(chiave[h] != k){
                 int meglio = 0, dist = 1<<30;
                 for(int i=0;i<256;i++){
-                    int mio = i >= LOGO_BASE && i < LOGO_BASE+LOGO_N;
-                    if(mio ? !cifra : !(i >= 0x60 && i < 0x80) && !usato[i]) continue;
+                    int mio = menu && i >= LOGO_BASE && i < LOGO_BASE+LOGO_N;
+                    if(menu && (mio ? !cifra : !(i >= 0x60 && i < 0x80) && !usato[i])) continue;
                     rgb_t q = colore[i];
                     if(mio){ const uint8_t *m = dr_logo_col[i-LOGO_BASE]; q.r = m[0]; q.g = m[1]; q.b = m[2]; }
                     int dr = q.r-out[x].r, dg = q.g-out[x].g, db = q.b-out[x].b;
@@ -172,6 +175,16 @@ void dr_patch_logo(uint8_t *img, const uint8_t *pal){
         }
     }
     free(peso);
+    if(!menu) return;
     for(int y=0;y<LOGO_H;y++) memcpy(dr_logo_firma[y], img + W*(LOGO_Y+y) + LOGO_X, LOGO_W);
     dr_logo_ok = 1;
+}
+
+void dr_patch_logo(uint8_t *img, const uint8_t *pal){ componi(img, pal, 1); }
+
+/* Nel titolo lo stesso banner sta una riga piu' in alto. */
+void dr_patch_titolo(uint8_t *img){
+    static uint8_t pal[0x300];
+    old_bpa_read("MENU.BPA", pal, "startscr.pal");
+    componi(img - W, pal, 0);
 }
