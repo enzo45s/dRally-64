@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include "logo.h"
 #include "logo64.h"
 
 enum { W = 640, RIGA0 = 8, RIGA1 = 67,          /* righe toccate */
@@ -38,11 +39,21 @@ static rgb_t tira(const rgb_t *s, int n, int m, int i){
     return o;
 }
 
-/* Voci di palette sempre uguali nei menu. Vengono riscritte: 0x10-0x1F
- * (lampeggio), 0x40-0x5F e 0xE0-0xFF (colori delle auto nelle classifiche),
- * 0xB0-0xB6 (evidenziazione), 0xC0-0xDF (sfumatura dello sfondo). */
-static int fisso(int i){
-    return i < 0x10 || (i >= 0x20 && i < 0x40) || (i >= 0x60 && i < 0xb0) || (i >= 0xb7 && i < 0xc0);
+int dr_logo_ok;
+uint8_t dr_logo_firma[LOGO_H][LOGO_W];
+uint8_t dr_logo_col[LOGO_N][3];
+
+/* 24 passi dal giallo al rosso, piu' le tinte di bordo e sfumatura */
+static void colori_logo(void){
+    static const uint8_t altri[8][3] = { {72,12,0}, {110,25,0}, {150,45,0}, {190,80,0},
+                                         {40,6,0}, {225,130,10}, {255,170,50}, {180,40,0} };
+    for(int i=0;i<24;i++){
+        float t = i/23.0f;
+        dr_logo_col[i][0] = (uint8_t)(255-50*t);
+        dr_logo_col[i][1] = (uint8_t)(200*powf(1-t,1.4f)+22);
+        dr_logo_col[i][2] = (uint8_t)(40*(1-t));
+    }
+    memcpy(dr_logo_col+24, altri, sizeof(altri));
 }
 
 void dr_patch_logo(uint8_t *img, const uint8_t *pal){
@@ -55,6 +66,7 @@ void dr_patch_logo(uint8_t *img, const uint8_t *pal){
     enum { TAP = 8 };
     float (*peso)[TAP] = malloc(LARGO*sizeof(*peso));
     if(!peso) return;                       /* senza memoria resta il logo originale */
+    colori_logo();
     const float scala = (float)(SX1-SX0)/LARGO;
     for(int x=0;x<LARGO;x++){
         float c = (x+.5f)*scala, tot = 0;
@@ -136,10 +148,8 @@ void dr_patch_logo(uint8_t *img, const uint8_t *pal){
             for(int i=0;i<CW && CX+i<W;i++) out[CX+i] = misto(out[CX+i], c, logo64_cifre[CW*r+i]);
         }
 
-        /* al colore di palette piu' vicino. Scritta e fiamme usano solo i colori
-         * del banner (rampa 0x60-0x7F, che resta accesa quando il gioco scurisce
-         * lo sfondo dietro a un popup). Per il rosso del 64 serve il resto della
-         * palette, ma solo le voci che nessuna schermata riscrive (vedi fisso). */
+        /* al colore piu' vicino. Scritta e fiamme usano solo i colori del banner
+         * (rampa 0x60-0x7F e i pochi neri gia' presenti); il 64 anche i suoi */
         for(int x=0;x<W;x++){
             if(!memcmp(&out[x], &orig[x], sizeof(rgb_t))) continue;
             int cifra = x >= CX-3 && x < CX+CW+3 && cifre[x-CX+3];
@@ -148,8 +158,11 @@ void dr_patch_logo(uint8_t *img, const uint8_t *pal){
             if(chiave[h] != k){
                 int meglio = 0, dist = 1<<30;
                 for(int i=0;i<256;i++){
-                    if(cifra ? !fisso(i) : !(i >= 0x60 && i < 0x80) && !usato[i]) continue;
-                    int dr = colore[i].r-out[x].r, dg = colore[i].g-out[x].g, db = colore[i].b-out[x].b;
+                    int mio = i >= LOGO_BASE && i < LOGO_BASE+LOGO_N;
+                    if(mio ? !cifra : !(i >= 0x60 && i < 0x80) && !usato[i]) continue;
+                    rgb_t q = colore[i];
+                    if(mio){ const uint8_t *m = dr_logo_col[i-LOGO_BASE]; q.r = m[0]; q.g = m[1]; q.b = m[2]; }
+                    int dr = q.r-out[x].r, dg = q.g-out[x].g, db = q.b-out[x].b;
                     int d = dr*dr+dg*dg+db*db;
                     if(d < dist){ dist = d; meglio = i; }
                 }
@@ -159,4 +172,6 @@ void dr_patch_logo(uint8_t *img, const uint8_t *pal){
         }
     }
     free(peso);
+    for(int y=0;y<LOGO_H;y++) memcpy(dr_logo_firma[y], img + W*(LOGO_Y+y) + LOGO_X, LOGO_W);
+    dr_logo_ok = 1;
 }

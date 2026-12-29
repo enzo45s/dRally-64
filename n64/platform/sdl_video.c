@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <malloc.h>
 #include <SDL2/SDL.h>
+#include "logo.h"
 
 struct SDL_Window { int dummy; };
 struct SDL_Renderer { int dummy; };
@@ -13,6 +14,34 @@ static SDL_Surface *pending;
 static int logical_w = 320, logical_h = 240, mode_w, mode_h;
 static uint16_t tlut[256] __attribute__((aligned(16)));
 static uint8_t *bounce; /* copia allineata a 8 byte */
+
+/* Ridisegna il riquadro del logo con i colori propri del "64". Solo le righe che
+ * a schermo sono davvero quelle del logo; la luminosita' e' quella della rampa
+ * del banner, cosi' il 64 sfuma quando sfuma "DEATH RALLY" e non altrimenti. */
+static void logo_sopra(const surface_t *src, const uint8_t *pixels, int pitch, int livello){
+    static uint16_t tlut_logo[256] __attribute__((aligned(16)));
+    int caricata = 0;
+    for(int y=0;y<LOGO_H;){
+        int n = 0;
+        while(y+n < LOGO_H && !memcmp(pixels + pitch*(LOGO_Y+y+n) + LOGO_X, dr_logo_firma[y+n], LOGO_W)) n++;
+        if(!n){ y++; continue; }
+        if(!caricata){
+            memcpy(tlut_logo, tlut, sizeof(tlut_logo));
+            for(int i=0;i<LOGO_N;i++){
+                int r = dr_logo_col[i][0]*livello/251, g = dr_logo_col[i][1]*livello/251, b = dr_logo_col[i][2]*livello/251;
+                if(r > 255) r = 255;
+                if(g > 255) g = 255;
+                if(b > 255) b = 255;
+                tlut_logo[LOGO_BASE+i] = ((r>>3)<<11) | ((g>>3)<<6) | ((b>>3)<<1) | 1;
+            }
+            data_cache_hit_writeback(tlut_logo, sizeof(tlut_logo));
+            rdpq_tex_upload_tlut(tlut_logo, 0, 256);
+            caricata = 1;
+        }
+        rdpq_tex_blit(src, LOGO_X, LOGO_Y+y, &(rdpq_blitparms_t){ .s0 = LOGO_X, .t0 = LOGO_Y+y, .width = LOGO_W, .height = n });
+        y += n;
+    }
+}
 
 /* Zoom indietro per i CRT: la VI ridimensiona l'immagine intera, nulla viene
  * tagliato. La percentuale si sceglie in Configure > Screen Size. */
@@ -103,6 +132,7 @@ void SDL_RenderPresent(SDL_Renderer *r){
     rdpq_mode_tlut(TLUT_RGBA16);
     rdpq_tex_upload_tlut(tlut, 0, 256);
     rdpq_tex_blit(&src, (logical_w - w)/2, (logical_h - h)/2, NULL);
+    if(dr_logo_ok && w == 640 && h == 480 && logical_w == 640) logo_sopra(&src, pixels, pitch, s->format->palette->colors[0x7f].r);
     static rdpq_font_t *font;
     int profiling = dr_prof_percent();
     if((dr_show_stats || profiling >= 0) && !font){
