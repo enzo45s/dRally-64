@@ -83,7 +83,7 @@ The race buttons can be changed in **Configure > Configure Controls**. Defaults:
 - `n64/compat/` - the small SDL2 subset the engine expects
 - everything else - the dRally engine, with endianness, alignment, memory and console fixes
 
-A report on how the port was made (in Italian): [docs/RELAZIONE.md](docs/RELAZIONE.md).
+A report on how the port was made: [docs/REPORT.md](docs/REPORT.md).
 
 ## Credits and license
 
