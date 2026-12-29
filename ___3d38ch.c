@@ -13,6 +13,19 @@ void ___58c60h(void);
 void ___3d2bch(void);
 __BYTE__ ___5994ch(void);
 
+/* 180 fotogrammi ridisegnati su N64 durano molto piu' di 3 secondi: qui conta
+ * l'orologio, e l'immagine ferma non va ridisegnata. Un tasto salta il logo. */
+static void attesa_logo(void){
+#if defined(DR_CONSOLE)
+	unsigned dr_ms(void);
+	unsigned inizio = dr_ms();
+	while(dr_ms() - inizio < 3000 && !___5994ch());
+#else
+	int n = -1;
+	while((++n < 0xb4)&&!(n&&___5994ch())) ___58c60h();
+#endif
+}
+
 void ___3d38ch(void){
 
 	__DWORD__ 	n;
@@ -25,8 +38,7 @@ void ___3d38ch(void){
 	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
-	n = -1;
-	while((++n < 0xb4)&&!(n&&___5994ch())) ___58c60h();
+	attesa_logo();
 	___3d2bch();
 
 	___3d154h("gtlogo4.pal");
@@ -34,8 +46,7 @@ void ___3d38ch(void){
 	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
-	n = -1;
-	while((++n < 0xb4)&&!(n&&___5994ch())) ___58c60h();
+	attesa_logo();
 	___3d2bch();
 
 	___3d154h("remedy.pal");
@@ -43,7 +54,6 @@ void ___3d38ch(void){
 	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
-	n = -1;
-	while((++n < 0xb4)&&!(n&&___5994ch())) ___58c60h();
+	attesa_logo();
 	___3d2bch();  
 }

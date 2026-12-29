@@ -35,6 +35,16 @@ void ___2415ch(void);
 void CONFIG_READ(void);
 void CONFIG_WRITE(void);
 void ___3d908h(void);
+#if defined(DR_CONSOLE)
+#include "drmemory.h"
+void ___117d4h(void);
+void ___3d38ch(void);
+void ___605deh_cdecl(__DWORD__, __DWORD__);
+void ___606dfh(void);
+void __VESA101_SETMODE(void);
+extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
+extern __POINTER__ ___1a1100h__VESA101h_DefaultScreenBuffer;
+#endif
 void dRally_Sound_release(void);
 void menu_main();
 void dRally_Sound_init(__BYTE__);
@@ -67,6 +77,19 @@ void ___3e720h(void){
 	printf("passo CONFIG_WRITE\n");
 	CONFIG_WRITE();
 	printf("\nLoading music & effects, please wait...\n");
+#if defined(DR_CONSOLE)
+	/* Apogee, GT Interactive e Remedy prima del filmato. Lo schermo grande
+	 * serve solo qui: si libera subito, il menu lo riprende da se'. */
+	printf("passo loghi\n");
+	___606dfh();
+	__VESA101_SETMODE();
+	___605deh_cdecl(60, 0);
+	___117d4h();
+	___3d38ch();
+	___606dfh();
+	dRMemory_free(___1a1100h__VESA101h_DefaultScreenBuffer);
+	___1a112ch__VESA101_ACTIVESCREEN_PTR = ___1a1100h__VESA101h_DefaultScreenBuffer = 0;
+#endif
 	printf("passo ___3d908h\n");
 	___3d908h();	// play intro
 

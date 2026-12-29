@@ -67,21 +67,30 @@ void __wrap_exit(int code){ dr_dump("Il gioco e' uscito", 0); while(1){} }
 
 int dr_storage_init(void);
 
-static void boot_screen(void){
+/* Schermata di controllo: di norma non si vede. Compare tenendo premuto Z
+ * all'accensione, oppure da sola se manca un file o la SRAM non risponde. */
+static void boot_check(void){
     static const char *files[] = { "ENGINE.BPA","IBFILES.BPA","MENU.BPA","MUSICS.BPA",
         "TR0.BPA","TR1.BPA","TR2.BPA","TR3.BPA","TR4.BPA","TR5.BPA","TR6.BPA","TR7.BPA",
         "TR8.BPA","TR9.BPA","CINEM/SANIM.HAF","CINEM/ENDANI.HAF","CINEM/ENDANI0.HAF" };
-    console_init(); console_set_render_mode(RENDER_MANUAL);
-    console_clear();
-    printf("dRally N64 - diagnostica 47\n\n");
-    int missing = 0;
+    int chiesta = 0;
+    for(int i=0;i<10;i++){
+        wait_ms(20); joypad_poll();
+        if(joypad_get_buttons_held(JOYPAD_PORT_1).z) chiesta = 1;
+    }
+    long n[17]; int missing = 0;
     for(int i=0;i<17;i++){
         char path[64]; snprintf(path, sizeof(path), "rom:/%s", files[i]);
-        FILE *f = fopen(path, "rb"); long n = -1;
-        if(f){ fseek(f, 0, SEEK_END); n = ftell(f); fclose(f); } else missing++;
-        printf("%-18s %ld\n", files[i], n);
+        FILE *f = fopen(path, "rb"); n[i] = -1;
+        if(f){ fseek(f, 0, SEEK_END); n[i] = ftell(f); fclose(f); } else missing++;
     }
-    int saves = dr_storage_init();
+    int saves = dr_storage_init();     /* serve sempre, schermata o no */
+    if(!chiesta && !missing && saves >= 0) return;
+
+    console_init(); console_set_render_mode(RENDER_MANUAL);
+    console_clear();
+    printf("dRally N64 - diagnostica 48\n\n");
+    for(int i=0;i<17;i++) printf("%-18s %ld\n", files[i], n[i]);
     if(saves < 0) printf("\nSRAM: NON rilevata (niente salvataggi)");
     else printf("\nSRAM: ok, file salvati: %d", saves);
     printf("\nmancanti: %d\nPremi A per avviare il gioco.\n", missing);
@@ -91,12 +100,14 @@ static void boot_screen(void){
     console_close();
 }
 
+unsigned dr_ms(void){ return get_ticks_ms(); }
+
 int main(void){
     debug_init_isviewer(); debug_init_usblog();
     assertf(is_memory_expanded(), "Serve l'Expansion Pak.");
     assertf(dfs_init(DFS_DEFAULT_LOCATION) == DFS_ESUCCESS, "DragonFS non trovato.");
     joypad_init();
-    boot_screen();
+    boot_check();
     static stdio_t out = { .stdout_write = keep_out };
     hook_stdio_calls(&out);
     /* Come sul PC: divisione per zero e simili danno inf/NaN senza fermare tutto. */
