@@ -42,7 +42,7 @@ extern uint32_t ___68910h_offset[32], ___68990h[32], ___68a10h[32], ___68a90h[32
  * ping-pong. */
 typedef struct { waveform_t wave; int len, id; char name[12]; } sfx_t;
 #define CACHE_MENU (64*1024)
-#define MARGINE    (200*1024)             /* RAM comune da lasciare libera */
+#define MARGINE    (300*1024)             /* RAM comune da lasciare libera */
 #define RISERVA_ZONA (128*1024)           /* e nella zona del gioco */
 #define NSFX 160
 static sfx_t sfx[NSFX];

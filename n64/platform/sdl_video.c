@@ -48,6 +48,33 @@ static void logo_sopra(const surface_t *src, const uint8_t *pixels, int pitch, i
 extern int dr_zoom_percent;
 static float zoom_margin(void){ return (100 - dr_zoom_percent) / 200.0f; }  /* per lato */
 
+/* Memoria video: un'area unica presa all'avvio e mai restituita. Prima il
+ * passaggio gara -> menu doveva ritrovare due blocchi liberi da 600 KB nello
+ * heap, e a volte non li trovava ("Out of memory" a fine gara). display_init
+ * chiede i framebuffer con surface_alloc: l'aggancio (--wrap) li ricava sempre
+ * da qui: menu 2 x 640x480, gara 3 x 320x200 nel primo dei due posti. */
+#define VMEM_POSTO (640*480*2)
+static uint8_t *vmem;
+static int vmem_usati = -1;          /* >= 0 solo durante display_init */
+surface_t __real_surface_alloc(tex_format_t format, uint16_t width, uint16_t height);
+surface_t __wrap_surface_alloc(tex_format_t format, uint16_t width, uint16_t height){
+    if(vmem_usati < 0) return __real_surface_alloc(format, width, height);
+    int passo = TEX_FORMAT_PIX2BYTES(format, width) * height;
+    assertf((vmem_usati + 1) * passo <= 2*VMEM_POSTO, "memoria video insufficiente");
+    void *p = vmem + vmem_usati++ * passo;
+    return surface_make(p, format, width, height, TEX_FORMAT_PIX2BYTES(format, width));
+}
+
+/* ...e display_close non deve restituirli allo heap. */
+void __real_surface_free(surface_t *surface);
+void __wrap_surface_free(surface_t *surface){
+    uint8_t *p = surface->buffer;
+    if(vmem && p >= vmem && p < vmem + 2*VMEM_POSTO){ memset(surface, 0, sizeof(*surface)); return; }
+    __real_surface_free(surface);
+}
+
+static rdpq_font_t *font;
+
 static void set_mode(void){
     if(mode_w == logical_w && mode_h == logical_h) return;
     if(mode_w){ rspq_wait(); display_close(); }
@@ -56,7 +83,17 @@ static void set_mode(void){
     resolution_t res = logical_w > 320 ? RESOLUTION_640x480
                      : (resolution_t){ .width = 320, .height = 200, .interlaced = INTERLACE_OFF };
     res.overscan_margin = zoom_margin();
+    if(!vmem){
+        vmem = malloc_uncached_aligned(64, 2*VMEM_POSTO);
+        assertf(vmem, "memoria video");
+    }
+    vmem_usati = 0;
     display_init(res, DEPTH_16_BPP, logical_w > 320 ? 2 : 3, GAMMA_NONE, FILTERS_RESAMPLE);
+    vmem_usati = -1;
+    if(!font){   /* caricato subito: in piena gara finirebbe in mezzo allo heap */
+        font = rdpq_font_load_builtin(FONT_BUILTIN_DEBUG_MONO);
+        rdpq_text_register_font(1, font);
+    }
     mode_w = logical_w; mode_h = logical_h;
 }
 
@@ -112,9 +149,11 @@ void SDL_RenderPresent(SDL_Renderer *r){
      * dentro: si prendono le 200 righe centrali */
     if(logical_w <= 320 && h == 240){ pixels = (uint8_t *)pixels + pitch*20; h = 200; }
     if((uintptr_t)pixels & 7){
-        if(!bounce) bounce = memalign(16, 640*480);
-        for(int y=0;y<h;y++) memcpy(bounce + w*y, (uint8_t *)pixels + pitch*y, w);
-        pixels = bounce; pitch = w;
+        /* a 320 il secondo posto dell'area video e' libero: niente allocazioni in gara */
+        if(logical_w > 320 && !bounce) bounce = memalign(16, 640*480);
+        uint8_t *b = logical_w > 320 ? bounce : CachedAddr(vmem + VMEM_POSTO);
+        for(int y=0;y<h;y++) memcpy(b + w*y, (uint8_t *)pixels + pitch*y, w);
+        pixels = b; pitch = w;
     }
     for(int y=0;y<h;y++) data_cache_hit_writeback((uint8_t *)pixels + pitch*y, w);
 
@@ -144,11 +183,7 @@ void SDL_RenderPresent(SDL_Renderer *r){
     { int alto = logical_w > 320 ? logical_h : 200;
       rdpq_tex_blit(&src, (logical_w - w)/2, alto > h ? (alto - h)/2 : 0, NULL); }
     if(dr_logo_ok && w == 640 && h == 480 && logical_w == 640) logo_sopra(&src, pixels, pitch, s->format->palette->colors[0x7f].r);
-    static rdpq_font_t *font;
     int profiling = dr_prof_percent();
-    if((dr_show_stats || profiling >= 0) && !font){
-        font = rdpq_font_load_builtin(FONT_BUILTIN_DEBUG_MONO); rdpq_text_register_font(1, font);
-    }
     if(profiling >= 0) rdpq_text_printf(NULL, 1, 104, 180, "profilo %d%%", profiling);
     if(dr_show_stats && mode_w == 320){
         extern volatile unsigned dr_fpu_fixes;

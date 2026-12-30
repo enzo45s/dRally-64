@@ -1,6 +1,6 @@
 # dRally-64: porting report
 
-Version 1.1, developed between 26 and 29 December 2026 by Enzo45s.
+Version 1.1, developed between 26 and 31 December 2026 by Enzo45s.
 
 ## Starting point
 
@@ -32,7 +32,9 @@ RSP mixer and the Expansion Pak is required.
 8. **Finishing touches.** DEATH RALLY 64 logo, credits, startup logos, hidden check screen.
 9. **Version 1.1.** The race picture now fills the 4:3 screen: the 320x200 framebuffer is
    stretched by the video output, as VGA monitors did, instead of being shown with black
-   bars. The status bar toggle of the PC game (TAB) is now a remappable control.
+   bars. The status bar toggle of the PC game (TAB) is now a remappable control. The video memory is now reserved once at startup and
+   reused by menus, races and videos: switching screen mode no longer allocates or frees
+   framebuffers.
 
 ## Main problems and solutions
 
@@ -43,6 +45,7 @@ RSP mixer and the Expansion Pak is required.
 | Freeze in See Hall Of Fame | ranking always stored little-endian |
 | Choppy audio in the menus and while loading | audio queue also refilled during decompression |
 | Out of memory after the videos | menus unloaded before a video and reloaded afterwards |
+| Out of memory at the end of a race, on a fragmented heap | one permanent video memory area, handed to libdragon by wrapping `surface_alloc` and `surface_free` |
 | Error in Configure Controls after a restart | fixed |
 | Crash when Credits stayed open for more than 30 seconds | the black screen watchdog now checks that the screen really is black |
 | L+R+Z (mine, turbo and gun) stopped the race | the diagnostic screen only answers in the abort window |
